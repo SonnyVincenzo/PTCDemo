@@ -1,0 +1,50 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6c1f9f32245a4264c83f898c8ba199ab, type: 3}
+  m_Name: Sword_Data
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponData
+  weaponName: Sword
+  weaponType: 1
+  weaponSlot: 1
+  worldSprite: {fileID: 21300000, guid: 41c0b4ca2df1efe4880b743e540dea9b, type: 3}
+  heldSprite: {fileID: 0}
+  heldLocalPosition: {x: 0.1, y: 0.22, z: 0}
+  heldLocalRotation: {x: 0, y: 0, z: 45}
+  heldLocalScale: {x: 2, y: 2, z: 1}
+  characterStance: 14
+  showSeparateHeldWeaponSprite: 0
+  attackAnimationDuration: 0.12
+  attackSound: {fileID: 8300000, guid: 511ca12bb70c2044bbe4f2e9c24cb1dd, type: 3}
+  hitSound: {fileID: 8300000, guid: 47e3fa15c8d52ef46a96b490732897a6, type: 3}
+  emptySound: {fileID: 0}
+  pickupSound: {fileID: 8300000, guid: d16969e301de49a45b9d86cd58be36d0, type: 3}
+  dropSound: {fileID: 0}
+  bulletPrefab: {fileID: 0}
+  fireRate: 4
+  damage: 1
+  bulletSpeed: 25
+  spreadAngle: 0
+  pelletCount: 1
+  automatic: 0
+  muzzleFlashOffset: 0.35
+  muzzleFlashPrefab: {fileID: 0}
+  maxAmmo: 0
+  meleeDamage: 1
+  meleeRange: 0.85
+  meleeRadius: 0.45
+  meleeCooldown: 0.35
+  meleeHitMask:
+    serializedVersion: 2
+    m_Bits: 521
+  scoreOnKillOverride: 0
+  scoreMultiplier: 1
+  aiPriority: 10

@@ -1,0 +1,13 @@
+fileFormatVersion: 2
+guid: 49d399ff0ac82ad4398ae074ada881b7
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - hitBloodPuffPrefab: {instanceID: 0}
+  - wallImpactPrefab: {instanceID: 0}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

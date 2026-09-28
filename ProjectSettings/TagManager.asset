@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!78 &1
+TagManager:
+  serializedVersion: 3
+  tags: []
+  layers:
+  - Default
+  - TransparentFX
+  - Ignore Raycast
+  - Enemy
+  - Water
+  - UI
+  - Bullet
+  - World
+  - Wall
+  - Player
+  - SolidWall
+  - Window
+  - Obstacle
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  m_SortingLayers:
+  - name: Fog
+    uniqueID: 940408205
+    locked: 0
+  - name: Default
+    uniqueID: 0
+    locked: 0
+  - name: World
+    uniqueID: 1150061043
+    locked: 0
+  - name: Characters
+    uniqueID: 2043420809
+    locked: 0
+  - name: SolidWall
+    uniqueID: 1867228499
+    locked: 0
+  - name: Window
+    uniqueID: 2902451985
+    locked: 0
+  - name: Obstacle
+    uniqueID: 3000776617
+    locked: 0
+  m_RenderingLayers:
+  - Default
