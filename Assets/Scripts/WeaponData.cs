@@ -15,19 +15,8 @@ public enum WeaponSlot
 }
 
 /// <summary>
-/// Controls what full-body character pose should be used while holding a weapon.
-///
-/// This is different from WeaponType.
-/// 
-/// WeaponType controls gameplay:
-/// - Ranged
-/// - Melee
-///
-/// CharacterWeaponStance controls visuals:
-/// - Pistol pose
-/// - Shotgun pose
-/// - Baseball bat pose
-/// - etc.
+/// Defines the character's visual weapon stance independently of WeaponType, which determines
+/// the weapon's gameplay behavior.
 /// </summary>
 public enum CharacterWeaponStance
 {

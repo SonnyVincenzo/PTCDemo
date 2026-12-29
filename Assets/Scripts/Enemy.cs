@@ -84,9 +84,7 @@ public class Enemy : MonoBehaviour, IDamageable
     // The last movement direction the AI wanted before avoidance changed it.
     Vector2 lastDesiredMoveDirection;
 
-    // Important:
-    // This starts at 0, not 5.
-    // Enemies should not begin the level thinking they already remember the player.
+    // Initialize awareness memory to zero so enemies start without a remembered target.
     float loseSightTimer = 0f;
 
     // Prevents enemies from chasing world origin before they have actually seen the player.
@@ -118,8 +116,7 @@ public class Enemy : MonoBehaviour, IDamageable
 
     void OnDisable()
     {
-        // If a floor is disabled while an enemy is attacking, make sure
-        // automatic weapons do not stay in a "trigger held" state.
+        // Release held weapon triggers when the enemy or its floor is disabled.
         weaponHolder?.StopAttack();
 
         if (rb != null)
@@ -130,8 +127,7 @@ public class Enemy : MonoBehaviour, IDamageable
     {
         if (isDead) return;
 
-        // Enemies move using Rigidbody2D.linearVelocity,
-        // so velocity is the correct value for their walk animation.
+        // Drive locomotion animation using Rigidbody2D velocity.
         if (rb != null)
             characterVisuals?.SetMoveVector(rb.linearVelocity);
     }
@@ -158,8 +154,7 @@ public class Enemy : MonoBehaviour, IDamageable
         Vector2 toPlayer = playerPos - enemyPos;
         float distToPlayer = toPlayer.magnitude;
 
-        // This only checks if walls/windows/etc. are blocking sight.
-        // It does not mean the enemy is close enough to care yet.
+        // Check line of sight independently of the detection radius.
         bool clearSightToPlayer = distToPlayer > 0.0001f && HasLineOfSight(toPlayer, distToPlayer);
 
         bool hasWeapon =
@@ -206,8 +201,7 @@ public class Enemy : MonoBehaviour, IDamageable
                 return;
             }
 
-            // Unarmed enemies should only retreat if they can actually see the player.
-            // Without this, an enemy can run away from the player through walls.
+            // Unarmed enemies retreat only while the player is visible.
             if (!hasWeapon && clearSightToPlayer && distToPlayer < unarmedRetreatDistance)
             {
                 Vector2 retreatDir = (enemyPos - playerPos).normalized;
@@ -224,16 +218,11 @@ public class Enemy : MonoBehaviour, IDamageable
             return;
         }
 
-        // The enemy is only allowed to notice the player if:
-        // - line of sight is clear
-        // - the player is inside the enemy's aggro radius
-        //
-        // This prevents enemies from shooting across the whole map just because
-        // there is technically no wall between them and the player.
+        // Detect the player only when line of sight is clear and the target is within the
+        // aggro radius.
         bool seesPlayerNow = clearSightToPlayer && distToPlayer <= aggroRadius;
 
-        // Optional close-range re-aggro.
-        // This is mostly useful if you later make aggroRadius smaller/larger per enemy.
+        // Optional close-range re-engagement check.
         if (!seesPlayerNow && hasSeenPlayer && clearSightToPlayer && distToPlayer <= reAggroRadius)
         {
             seesPlayerNow = true;
@@ -269,9 +258,7 @@ public class Enemy : MonoBehaviour, IDamageable
 
         bool remembersPlayer = hasSeenPlayer && loseSightTimer > 0f;
 
-        // This is the important part:
-        // The enemy can only pursue/aim/attack if it sees the player now,
-        // or it is still moving toward a real remembered position.
+        // Pursuit requires current visibility or an active last-known target position.
         bool shouldPursue = seesPlayerNow || remembersPlayer;
 
         Vector2 targetPos = seesPlayerNow ? playerPos : lastSeenPos;
@@ -287,8 +274,7 @@ public class Enemy : MonoBehaviour, IDamageable
 
         if (reachedLastSeenPos)
         {
-            // The enemy reached the last place it saw the player.
-            // Stop chasing instead of staring/shooting into nothing forever.
+            // End pursuit when the last-known target position is reached.
             hasSeenPlayer = false;
             loseSightTimer = 0f;
             shouldPursue = false;
@@ -334,9 +320,7 @@ public class Enemy : MonoBehaviour, IDamageable
 
         bool canReactAndAttack = reactionTimer <= 0f;
 
-        // Main shooting fix:
-        // The enemy must be actively pursuing/engaged before it can attack.
-        // This stops enemies from firing while idle and facing some random direction.
+        // Allow attacks only while actively engaged with a target.
         bool shouldAttack =
             shouldPursue &&
             seesPlayerNow &&
@@ -384,12 +368,12 @@ public class Enemy : MonoBehaviour, IDamageable
             if (hit.collider == null)
                 continue;
 
-            // Ignore our own colliders if the enemy layer accidentally gets included.
+            // Exclude the enemy's own colliders from line-of-sight checks.
             if (hit.collider.transform.IsChildOf(transform))
                 continue;
 
-            // Ignore the player if the Player layer accidentally gets included.
-            // losMask should only contain blockers, but this makes the code safer.
+            // Exclude the player collider; losMask is intended to contain sight-blocking
+            // geometry.
             if (player != null && hit.collider.transform.IsChildOf(player))
                 continue;
 
@@ -469,10 +453,8 @@ public class Enemy : MonoBehaviour, IDamageable
     }
 
     /// <summary>
-    /// Keeps the dead body attached to the floor where it died.
-    /// 
-    /// This is better than a global "Persistent Corpses" object because each floor
-    /// should bring back its own mess when the player returns.
+    /// Parent the corpse to its original floor so it persists when the floor is deactivated
+    /// and revisited.
     /// </summary>
     void MoveCorpseToCurrentFloorAftermathRoot()
     {
@@ -488,12 +470,8 @@ public class Enemy : MonoBehaviour, IDamageable
     }
 
     /// <summary>
-    /// Moves the enemy toward a desired direction, but tries to steer around walls
-    /// instead of pushing directly into them forever.
-    /// 
-    /// This is local obstacle avoidance, not full pathfinding.
-    /// It works well for simple corners, furniture, doors, and short obstacles.
-    /// For very complicated maze-like layouts, proper A* pathfinding would be better later.
+    /// Moves toward the desired direction using local obstacle avoidance. This handles nearby
+    /// obstructions but does not perform global pathfinding.
     /// </summary>
     void MoveWithObstacleAvoidance(Vector2 desiredDirection)
     {
@@ -514,8 +492,7 @@ public class Enemy : MonoBehaviour, IDamageable
     }
 
     /// <summary>
-    /// Stops the enemy and clears some avoidance state so the enemy does not keep
-    /// a stale side-step direction when it starts moving again later.
+    /// Stops movement and clears stale obstacle-avoidance state.
     /// </summary>
     void StopMoving()
     {
@@ -536,7 +513,7 @@ public class Enemy : MonoBehaviour, IDamageable
     {
         int obstacleMask = GetEffectiveMovementObstacleMask();
 
-        // If no movement obstacle mask is assigned, just use the old simple movement.
+        // Fall back to direct movement when the obstacle mask is empty.
         if (obstacleMask == 0)
             return desiredDirection;
 
@@ -562,8 +539,7 @@ public class Enemy : MonoBehaviour, IDamageable
             return desiredDirection;
         }
 
-        // If we recently chose a good avoidance direction, keep it briefly.
-        // This prevents jittering left/right every FixedUpdate.
+        // Retain the selected avoidance direction briefly to reduce steering oscillation.
         if (avoidanceTimer > 0f && avoidanceDirection.sqrMagnitude > 0.0001f)
         {
             avoidanceTimer -= Time.fixedDeltaTime;
@@ -585,8 +561,7 @@ public class Enemy : MonoBehaviour, IDamageable
         Vector2 bestDirection = desiredDirection;
         float bestScore = float.NegativeInfinity;
 
-        // Candidate angles. The enemy first tries small side-steps, then stronger turns.
-        // Positive and negative angles let it try both left and right.
+        // Test alternating left and right turn angles, from small adjustments to wider turns.
         float[] candidateAngles =
         {
         25f, -25f,
@@ -630,8 +605,7 @@ public class Enemy : MonoBehaviour, IDamageable
 
             float score = targetAlignment * 2f + clearance;
 
-            // If the enemy is stuck, make stronger side-steps more attractive.
-            // This helps it escape from corners instead of lightly scraping the wall.
+            // Favor wider avoidance angles when stuck to escape corners.
             if (stuckTimer > 0f && Mathf.Abs(angle) >= 70f)
             {
                 score += 0.75f;
@@ -644,8 +618,7 @@ public class Enemy : MonoBehaviour, IDamageable
             }
         }
 
-        // If every side direction is blocked, step backward briefly.
-        // This prevents the enemy from permanently pressing into a corner.
+        // Retreat briefly when all sideways directions are blocked.
         if (bestScore == float.NegativeInfinity)
         {
             bestDirection = -desiredDirection;
@@ -658,9 +631,7 @@ public class Enemy : MonoBehaviour, IDamageable
     }
 
     /// <summary>
-    /// Returns the layer mask used for movement blocking.
-    /// movementObstacleMask is preferred, but losMask is used as a fallback
-    /// so the script still works if you forget to assign the new field.
+    /// Returns movementObstacleMask when configured, otherwise losMask.
     /// </summary>
     int GetEffectiveMovementObstacleMask()
     {
@@ -671,8 +642,8 @@ public class Enemy : MonoBehaviour, IDamageable
     }
 
     /// <summary>
-    /// Checks if movement in a direction is blocked.
-    /// Uses CircleCast instead of Raycast so it respects the enemy's body width better.
+    /// Checks directional clearance with a CircleCast to account for the enemy's collider
+    /// width.
     /// </summary>
     bool IsMovementBlocked(Vector2 origin, Vector2 direction, float distance, int obstacleMask)
     {
@@ -694,12 +665,11 @@ public class Enemy : MonoBehaviour, IDamageable
             if (hit.collider == null)
                 continue;
 
-            // Ignore the enemy's own colliders in case the enemy layer was accidentally included.
+            // Ignore the enemy's own colliders.
             if (hit.collider.transform.IsChildOf(transform))
                 continue;
 
-            // Ignore triggers for movement unless you intentionally use trigger walls.
-            // Most real walls/tilemaps should not be triggers.
+            // Ignore trigger colliders during movement checks.
             if (hit.collider.isTrigger)
                 continue;
 
@@ -748,8 +718,7 @@ public class Enemy : MonoBehaviour, IDamageable
     }
 
     /// <summary>
-    /// Gets a reasonable radius for CircleCast movement checks.
-    /// This keeps the enemy from choosing paths that only the center point can fit through.
+    /// Calculates the CircleCast radius from the enemy's collider.
     /// </summary>
     float GetMovementProbeRadius()
     {
@@ -758,8 +727,7 @@ public class Enemy : MonoBehaviour, IDamageable
 
         float smallestExtent = Mathf.Min(col.bounds.extents.x, col.bounds.extents.y);
 
-        // Use slightly less than the collider size so the enemy can still move near walls
-        // without thinking every nearby wall is an immediate full block.
+        // Use a slightly reduced radius to avoid false obstruction near walls.
         return Mathf.Max(0.1f, smallestExtent * 0.75f);
     }
 

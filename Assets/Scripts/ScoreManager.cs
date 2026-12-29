@@ -3,10 +3,7 @@ using TMPro;
 using UnityEngine;
 
 /// <summary>
-/// The type of player kill used for scoring.
-/// 
-/// This is separate from WeaponType because the scoring system should only care
-/// about how the enemy died, not every gameplay detail of the weapon.
+/// Classifies player kills for scoring independently of the weapon's gameplay category.
 /// </summary>
 public enum ScoreKillMethod
 {
@@ -16,15 +13,8 @@ public enum ScoreKillMethod
 }
 
 /// <summary>
-/// Tracks the player's score for the current run.
-/// 
-/// Features:
-/// - Melee kills are worth more than ranged kills.
-/// - Fast kills build a combo.
-/// - Faster level completion gives a time bonus.
-/// - Score survives scene reloads after death.
-/// - Score restores to the last floor checkpoint when the player dies.
-/// - Final score can be shown on the ending screen.
+/// Tracks score, kill and combo bonuses, active gameplay time and completion bonuses. Run
+/// state persists across scene reloads and score checkpoints support floor restarts.
 /// </summary>
 public class ScoreManager : MonoBehaviour
 {
@@ -71,15 +61,8 @@ public class ScoreManager : MonoBehaviour
     [SerializeField] private int cRankScore = 6000;
 
     /// <summary>
-    /// Stores information about the last player damage that hit a specific enemy.
-    /// 
-    /// Key:
-    /// - victim GameObject instance ID
-    /// 
-    /// Value:
-    /// - how the victim was damaged
-    /// - which weapon caused the damage
-    /// - when it happened
+    /// Maps each victim instance ID to the most recent player damage event, including attack
+    /// type, weapon and time.
     /// </summary>
     private struct DamageCredit
     {
@@ -102,8 +85,7 @@ public class ScoreManager : MonoBehaviour
         }
     }
 
-    // Static run state survives scene reloads.
-    // This matters because your death restart reloads the gameplay scene.
+    // Static run state persists across scene reloads.
     private static bool runInitialized;
     private static int runScore;
     private static int checkpointScore;
@@ -121,9 +103,7 @@ public class ScoreManager : MonoBehaviour
     private static int comboCount;
     private static float comboTimer;
 
-    // Saved combo state when reaching a floor checkpoint.
-    // Example: if the player enters Floor 2 with x7 combo and 5 seconds left,
-    // dying on Floor 2 restores x7 combo with 5 seconds left.
+    // Stores the combo count and remaining combo time at the floor checkpoint.
     private static int checkpointComboCount;
     private static float checkpointComboTimer;
 
@@ -177,9 +157,7 @@ public class ScoreManager : MonoBehaviour
         {
             activeRunTime += Time.deltaTime;
 
-            // Combo should only drain during real gameplay too.
-            // This prevents the combo from ticking down while dead,
-            // paused, or watching dialogue.
+            // Advance the combo timer only during active gameplay.
             UpdateComboTimer();
         }
 
@@ -187,9 +165,8 @@ public class ScoreManager : MonoBehaviour
     }
 
     /// <summary>
-    /// Returns true only when the player is actively playing.
-    /// This prevents pause, death, ending screens, and dialogue cutscenes
-    /// from making the final time worse.
+    /// Returns whether active gameplay is in progress, excluding pause, dialogue, death and
+    /// ending screens.
     /// </summary>
     private bool ShouldCountGameplayTime()
     {
@@ -212,13 +189,8 @@ public class ScoreManager : MonoBehaviour
     }
 
     /// <summary>
-    /// Registers that a specific enemy/boss was damaged by something.
-    /// 
-    /// This does NOT award score yet.
-    /// Score is awarded later when that enemy actually dies.
-    /// 
-    /// This is important for bosses because they can take many hits.
-    /// Only the final lethal hit should decide whether the kill was melee/ranged.
+    /// Records damage attribution without awarding points. The final lethal hit determines
+    /// the attack type credited when the target dies.
     /// </summary>
     public void RegisterDamage(
         GameObject victimRoot,
@@ -251,9 +223,7 @@ public class ScoreManager : MonoBehaviour
     }
 
     /// <summary>
-    /// Awards score for a killed enemy/boss.
-    /// 
-    /// Enemy.Die() and BossCharger.Die() should call this.
+    /// Awards kill score when an enemy or boss dies.
     /// </summary>
     public void RegisterKill(GameObject victimRoot, bool isBoss)
     {
@@ -263,8 +233,7 @@ public class ScoreManager : MonoBehaviour
         if (runFinished)
             return;
 
-        // Do not award late kills after the player died.
-        // This keeps trade-kill deaths from farming score.
+        // Ignore kills registered after player death to avoid scoring on failed attempts.
         if (GameManager.I != null && GameManager.I.PlayerDead)
             return;
 
@@ -330,18 +299,13 @@ public class ScoreManager : MonoBehaviour
                 break;
         }
 
-        // Optional per-weapon override.
-        // Example:
-        // - Knife: 1200
-        // - Baseball bat: 1000
-        // - Shotgun: 600
+        // Optional weapon-specific base score override.
         if (credit.weaponData != null && credit.weaponData.scoreOnKillOverride > 0)
         {
             baseScore = credit.weaponData.scoreOnKillOverride;
         }
 
-        // Optional per-weapon multiplier.
-        // Keep this at 1 on most weapons.
+        // Optional weapon-specific score multiplier; 1 leaves the base score unchanged.
         if (credit.weaponData != null)
         {
             float safeMultiplier = Mathf.Max(0f, credit.weaponData.scoreMultiplier);
@@ -372,30 +336,19 @@ public class ScoreManager : MonoBehaviour
     }
 
     /// <summary>
-    /// Saves the score checkpoint when entering a new floor.
-    /// 
-    /// This saves:
-    /// - score
-    /// - kill count
-    /// - kill score breakdown
-    /// - combo bonus breakdown
-    /// - current combo count
-    /// - current combo remaining time
-    /// 
-    /// This does NOT save activeRunTime because the timer should continue
-    /// for the whole level, even after death.
+    /// Saves score, kill count, score breakdown and combo state at the floor checkpoint.
+    /// Active run time is not checkpointed and continues accumulating across attempts.
     /// </summary>
     public void SaveCheckpoint()
     {
         checkpointScore = runScore;
         checkpointTotalKills = totalKills;
 
-        // If you added these from the score breakdown step, keep them.
+        // Store the kill and combo score breakdown.
         checkpointKillScore = totalKillScore;
         checkpointComboBonusScore = totalComboBonusScore;
 
-        // This is the new important part.
-        // Store the combo exactly as it was when the player entered the floor.
+        // Store the active combo count and remaining time.
         checkpointComboCount = comboCount;
         checkpointComboTimer = comboTimer;
 
@@ -407,29 +360,19 @@ public class ScoreManager : MonoBehaviour
     }
 
     /// <summary>
-    /// Restores score and combo to the latest floor checkpoint after death.
-    /// 
-    /// This restores:
-    /// - score
-    /// - kill count
-    /// - score breakdown
-    /// - combo count
-    /// - combo remaining time
-    /// 
-    /// This does NOT restore activeRunTime because the timer should keep
-    /// counting the whole level attempt.
+    /// Restores score, kill count, score breakdown and combo state from the checkpoint.
+    /// Active run time is not restored.
     /// </summary>
     public static void RestoreToCheckpoint()
     {
         runScore = checkpointScore;
         totalKills = checkpointTotalKills;
 
-        // If you added these from the score breakdown step, keep them.
+        // Restore the kill and combo score breakdown.
         totalKillScore = checkpointKillScore;
         totalComboBonusScore = checkpointComboBonusScore;
 
-        // This is the new important part.
-        // Restore the combo from when the player entered the floor.
+        // Restore the checkpoint combo count and remaining time.
         comboCount = checkpointComboCount;
         comboTimer = checkpointComboTimer;
 
@@ -476,9 +419,8 @@ public class ScoreManager : MonoBehaviour
     }
 
     /// <summary>
-    /// Text used by GameManager's ending screen.
-    /// Shows the final score breakdown in the order you want:
-    /// kill score, combo score, time, time bonus, final score, rank.
+    /// Returns the ending-screen score breakdown, including kill score, combo score, elapsed
+    /// time, time bonus, final score and rank.
     /// </summary>
     public string GetFinalScoreSummary()
     {
@@ -492,8 +434,7 @@ public class ScoreManager : MonoBehaviour
     }
 
     /// <summary>
-    /// Simple rank calculation based on final score.
-    /// Tune the thresholds in the Inspector.
+    /// Determines the final rank using configured score thresholds.
     /// </summary>
     private string GetRank()
     {
@@ -505,9 +446,7 @@ public class ScoreManager : MonoBehaviour
     }
 
     /// <summary>
-    /// Resets the whole score run.
-    /// Call this from the main menu when starting a new run,
-    /// and from Restart Level From Beginning.
+    /// Resets all score and timer state for a new run.
     /// </summary>
     public static void ResetRunScore()
     {

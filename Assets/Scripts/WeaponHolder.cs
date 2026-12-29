@@ -43,8 +43,7 @@ public class WeaponHolder : MonoBehaviour
 
     void Awake()
     {
-        // WeaponHolder is on the root Player/Enemy object.
-        // CharacterVisuals should be on the Visuals child object.
+        // Resolve CharacterVisuals from the character's visual child object.
         if (characterVisuals == null)
             characterVisuals = GetComponentInChildren<CharacterVisuals>();
     }
@@ -61,8 +60,7 @@ public class WeaponHolder : MonoBehaviour
     {
         if (!enabled) return;
 
-        // During dialogue, the player should not be able to drop,
-        // pick up, or continue firing weapons.
+        // Disable player weapon interactions and cancel firing during dialogue.
         if (ownerFaction == Faction.Player && DialogueCutscene.IsAnyCutscenePlaying)
         {
             StopAttack();
@@ -230,8 +228,7 @@ public class WeaponHolder : MonoBehaviour
             ? dropPoint.position
             : transform.position + transform.up * dropForwardOffset;
 
-        // Dropped weapons belong to the current floor's aftermath.
-        // They hide when the floor hides and reappear when the player returns.
+        // Parent dropped weapons to the active floor's aftermath container.
         Transform dropParent = FloorManager.I != null
             ? FloorManager.I.CurrentFloorAftermathRoot
             : null;
@@ -305,8 +302,7 @@ public class WeaponHolder : MonoBehaviour
                 break;
         }
 
-        // The weapon object handles gameplay.
-        // The CharacterVisuals/Animator handles how the character looks.
+        // Weapon components handle combat logic; CharacterVisuals handles presentation.
         UpdateCharacterWeaponVisual(weaponData);
     }
 
@@ -323,10 +319,8 @@ public class WeaponHolder : MonoBehaviour
     }
 
     /// <summary>
-    /// Plays the character's visible attack animation for the currently equipped weapon.
-    ///
-    /// The weapon script still controls damage.
-    /// This only controls the torso animation.
+    /// Triggers the character's attack animation for the equipped weapon. Damage remains the
+    /// responsibility of the weapon component.
     /// </summary>
     public void PlayCurrentWeaponAttackAnimation()
     {
@@ -343,25 +337,21 @@ public class WeaponHolder : MonoBehaviour
     {
         if (!enabled) return;
 
-        // LMB can advance dialogue, but it should never shoot during dialogue.
+        // Suppress firing while the primary input is used to advance dialogue.
         if (ownerFaction == Faction.Player && DialogueCutscene.IsAnyCutscenePlaying)
             return;
 
         if (currentWeapon == null)
             return;
 
-        // Do not block empty guns here.
-        // RangedWeapon needs to receive the attack request so it can play
-        // the empty-gun click sound.
+        // Forward empty-weapon attack requests so RangedWeapon can play the empty click.
         currentWeapon.StartAttack();
     }
 
     public void StopAttack()
     {
-        // Important:
-        // Do NOT check "if (!enabled) return" here.
-        // Even if WeaponHolder is disabled by a cutscene or death,
-        // we still need to be able to force automatic weapons to stop firing.
+        // Allow attack cancellation even when WeaponHolder is disabled so held automatic
+        // triggers can be released.
         if (currentWeapon == null) return;
 
         currentWeapon.StopAttack();
@@ -412,17 +402,8 @@ public class WeaponHolder : MonoBehaviour
             if (pickup == null) continue;
             if (pickup.WeaponData == null) continue;
 
-            // Important AI fix:
-            // Empty guns should not count as valid AI pickups.
-            //
-            // Without this, the enemy can do this forever:
-            // 1. Pick up empty gun because it has high aiPriority.
-            // 2. Realize the gun is empty.
-            // 3. Pick up melee weapon.
-            // 4. See the empty gun on the floor again.
-            // 5. Pick it up again because its aiPriority is higher.
-            //
-            // This is what causes the enemy to freeze and switch back and forth.
+            // Exclude empty ranged pickups from AI selection to prevent repeated swaps
+            // between unusable guns and usable weapons.
             if (!pickup.CanBeUsedByAI())
                 continue;
 
@@ -452,12 +433,8 @@ public class WeaponHolder : MonoBehaviour
         if (!enabled) return false;
         if (pickup == null) return false;
 
-        // Safety check:
-        // Enemy AI should never intentionally pick up an unusable weapon.
-        // This mainly prevents empty ranged weapons from being picked up.
-        //
-        // The player can still pick up empty guns through InteractOrDrop(),
-        // because this method is mainly used by the enemy AI.
+        // Reject unusable pickups for AI. Player interaction can still equip empty weapons
+        // through InteractOrDrop.
         if (ownerFaction == Faction.Enemy && !pickup.CanBeUsedByAI())
             return false;
 
@@ -496,14 +473,8 @@ public class WeaponHolder : MonoBehaviour
     }
 
     /// <summary>
-    /// Restores the player's checkpoint weapon.
-    /// 
-    /// This is intentionally different from normal pickup/drop logic:
-    /// - it does not spawn dropped weapons
-    /// - it does not search for pickups
-    /// - it directly recreates the saved equipped weapon
-    /// 
-    /// This should mainly be used by RunCheckpoint after a scene reload.
+    /// Restores the checkpoint loadout directly without searching for pickups or spawning
+    /// dropped weapons.
     /// </summary>
     public void RestoreCheckpointWeapon(WeaponData weaponData, int ammoOverride = -1)
     {
@@ -536,10 +507,7 @@ public class WeaponHolder : MonoBehaviour
     }
 
     /// <summary>
-    /// Tells the character Animator which full-body weapon pose to use.
-    ///
-    /// The actual Weapon object still exists for gameplay.
-    /// This only changes the character's visible stance.
+    /// Updates the Animator's weapon stance independently of the equipped Weapon component.
     /// </summary>
     void UpdateCharacterWeaponVisual(WeaponData weaponData)
     {

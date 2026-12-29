@@ -1,13 +1,8 @@
 using System.Collections.Generic;
 
 /// <summary>
-/// Stores temporary cutscene state for the current run.
-/// 
-/// This is static, so it survives scene reloads after death.
-/// That is exactly what we want:
-/// - intro cutscene plays after starting from main menu
-/// - boss cutscene plays once when reaching floor 4
-/// - neither replay after dying and restarting
+/// Tracks cutscene progress for the current run. Static state persists across scene reloads,
+/// allowing one-time cutscenes to remain completed after death.
 /// </summary>
 public static class RunCutsceneState
 {

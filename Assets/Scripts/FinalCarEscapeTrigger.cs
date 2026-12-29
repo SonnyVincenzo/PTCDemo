@@ -1,10 +1,8 @@
 using UnityEngine;
 
 /// <summary>
-/// Put this script on the final car / exit trigger.
-/// 
-/// This is NOT a normal FloorTransition.
-/// It ends the level/game and opens the final victory screen.
+/// Ends the level and displays the victory screen when the player enters the final exit
+/// trigger. Unlike FloorTransition, it does not activate another floor.
 /// </summary>
 [RequireComponent(typeof(Collider2D))]
 public class FinalCarEscapeTrigger : MonoBehaviour
@@ -30,7 +28,7 @@ public class FinalCarEscapeTrigger : MonoBehaviour
 
     void Reset()
     {
-        // When you add this script, Unity will automatically turn the collider into a trigger.
+        // Configure the Collider2D as a trigger during component setup.
         Collider2D col = GetComponent<Collider2D>();
 
         if (col != null)

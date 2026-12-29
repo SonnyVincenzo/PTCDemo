@@ -2,14 +2,8 @@ using UnityEngine;
 using UnityEngine.Rendering.Universal;
 
 /// <summary>
-/// Adds a small moving 2D light to a bullet.
-///
-/// Put this on the Bullet prefab, either:
-/// - on the same GameObject as the Bullet script, or
-/// - on a child object that has the Light2D component.
-///
-/// The actual bullet movement, damage, and destruction are still handled by Bullet.cs.
-/// This script only controls the visual light effect while the bullet is alive.
+/// Controls a projectile's Light2D effect. The light may be attached to the projectile or a
+/// child object. Movement, damage and lifetime are handled by Bullet.
 /// </summary>
 public class BulletLight : MonoBehaviour
 {
@@ -40,11 +34,11 @@ public class BulletLight : MonoBehaviour
 
     void Awake()
     {
-        // Try to find the Light2D automatically if it was not assigned in the Inspector.
+        // Resolve the Light2D reference if unassigned.
         if (bulletLight == null)
             bulletLight = GetComponent<Light2D>();
 
-        // This lets you place the light on a child object called something like "BulletLight".
+        // Search child objects for the light component.
         if (bulletLight == null)
             bulletLight = GetComponentInChildren<Light2D>(true);
 
@@ -68,7 +62,7 @@ public class BulletLight : MonoBehaviour
 
         aliveTime += Time.deltaTime;
 
-        // Fade in almost instantly, but just enough to avoid a harsh pop.
+        // Apply a short fade-in to avoid abrupt brightness changes.
         float fadeMultiplier = fadeInDuration > 0f
             ? Mathf.Clamp01(aliveTime / fadeInDuration)
             : 1f;
@@ -92,8 +86,7 @@ public class BulletLight : MonoBehaviour
 
         bulletLight.intensity = baseIntensity;
 
-        // This only matters if the Light2D type is Point.
-        // If you use a different Light2D type, you can remove this line.
+        // Configure the radius of the point light.
         bulletLight.pointLightOuterRadius = outerRadius;
     }
 }

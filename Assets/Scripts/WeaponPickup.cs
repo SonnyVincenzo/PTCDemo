@@ -28,16 +28,9 @@ public class WeaponPickup : MonoBehaviour
     public int AmmoOverride => ammoOverride;
 
     /// <summary>
-    /// Returns true if this pickup is actually useful for an enemy AI.
-    ///
-    /// Important:
-    /// - Melee weapons are always usable because they do not need ammo.
-    /// - Ranged weapons are only usable if they have ammo.
-    /// - ammoOverride == -1 means "use the weapon's normal full ammo".
-    /// - ammoOverride == 0 means this is an empty dropped gun.
-    /// 
-    /// This prevents enemies from picking up empty guns just because
-    /// the gun has a higher aiPriority than a melee weapon.
+    /// Checks whether a pickup provides a usable weapon for enemy AI. Melee weapons require
+    /// no ammo; ranged weapons require remaining ammunition. An ammoOverride of -1 uses
+    /// default ammo, while 0 represents an empty weapon.
     /// </summary>
     public bool CanBeUsedByAI()
     {
@@ -51,8 +44,7 @@ public class WeaponPickup : MonoBehaviour
         // Ranged weapons need ammo.
         if (weaponData.weaponType == WeaponType.Ranged)
         {
-            // If ammoOverride is -1, this is probably a normal map-placed pickup.
-            // In that case, the weapon will receive its normal maxAmmo when picked up.
+            // Use the weapon's configured maxAmmo when ammoOverride is -1.
             int ammoEnemyWouldReceive = ammoOverride >= 0
                 ? ammoOverride
                 : weaponData.maxAmmo;

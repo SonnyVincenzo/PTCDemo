@@ -128,7 +128,7 @@ public class BossCharger : MonoBehaviour, IDamageable
     // Direction currently chosen for walking around an obstacle.
     Vector2 avoidanceDirection;
 
-    // Keeps the boss committed to one side-step briefly so he does not jitter left and right.
+    // Retains the selected avoidance direction briefly to reduce steering jitter.
     float avoidanceTimer;
 
     // Values used to detect when the boss is trying to move but is not changing position.
@@ -213,9 +213,8 @@ public class BossCharger : MonoBehaviour, IDamageable
         Vector2 toPlayer = playerPos - bossPos;
         float distanceToPlayer = toPlayer.magnitude;
 
-        // The boss can kill the player while chasing, winding up, or charging.
-        // But after a charge, he enters Recovering, where he is temporarily unable to attack.
-        // This creates the melee punish window.
+        // Contact attacks are available during chase, windup and charge states, but disabled
+        // during recovery.
         if (CanAttackPlayer())
         {
             TryKillPlayerIfClose(distanceToPlayer);
@@ -259,17 +258,14 @@ public class BossCharger : MonoBehaviour, IDamageable
 
         nextChargeTimer -= Time.fixedDeltaTime;
 
-        // Only start a charge when the direct route to the player is clear.
-        // Without this check, the boss can repeatedly charge straight into a wall
-        // while the player is standing nearby on the other side of it.
+        // Require an unobstructed charge path to prevent repeated charges into walls.
         bool hasClearChargePath = HasClearChargePath(
             directionToPlayer,
             distanceToPlayer
         );
 
-        // The boss charges occasionally instead of constantly charging.
-        // He must be close enough, his random timer must be ready, and the direct
-        // charge lane must be clear of walls and solid furniture.
+        // Charge initiation requires sufficient proximity, an elapsed charge timer and a
+        // clear path.
         if (distanceToPlayer <= chargeStartRange &&
             nextChargeTimer <= 0f &&
             hasClearChargePath)
@@ -278,8 +274,7 @@ public class BossCharger : MonoBehaviour, IDamageable
             return;
         }
 
-        // Walk toward the player while steering around nearby obstacles.
-        // The charge itself remains completely straight and predictable.
+        // Apply obstacle avoidance during walking only; charges follow a fixed direction.
         MoveWithObstacleAvoidance(directionToPlayer);
     }
 
@@ -288,8 +283,7 @@ public class BossCharger : MonoBehaviour, IDamageable
         state = BossState.Windup;
         stateTimer = chargeWindupTime;
 
-        // Lock in the charge direction at the start of windup.
-        // This makes the charge fair because the player can dodge sideways.
+        // Lock the charge direction during windup, allowing the player to evade it.
         chargeDirection = directionToPlayer.sqrMagnitude > 0.0001f
             ? directionToPlayer.normalized
             : transform.up;
@@ -316,8 +310,7 @@ public class BossCharger : MonoBehaviour, IDamageable
         state = BossState.Charging;
         stateTimer = maxChargeTime;
 
-        // Play the boss punch/arm-out sprite right as the charge starts.
-        // This makes the charge look like the boss is lunging forward with a punch.
+        // Trigger the punch animation at charge initiation.
         PlayPunchVisual();
 
         rb.linearVelocity = chargeDirection * chargeSpeed;
@@ -347,8 +340,7 @@ public class BossCharger : MonoBehaviour, IDamageable
 
     void UpdateRecovering()
     {
-        // This is not a stun. It is just a short pause so the boss does not instantly
-        // chain charges or jitter against walls.
+        // Recovery introduces a short delay between charges without applying a stun.
         StopMoving();
 
         stateTimer -= Time.fixedDeltaTime;
@@ -383,9 +375,7 @@ public class BossCharger : MonoBehaviour, IDamageable
         if (isDead)
             return false;
 
-        // This is the important balance change.
-        // During recovery, the boss is exhausted after missing a charge.
-        // The player is allowed to run in and hit him with melee during this window.
+        // Disable contact attacks during recovery, allowing close-range counterattacks.
         if (state == BossState.Recovering)
             return false;
 
@@ -397,8 +387,7 @@ public class BossCharger : MonoBehaviour, IDamageable
         if (isDead)
             return;
 
-        // No stun requirement.
-        // Bullets and melee can hurt the boss at any time.
+        // Both ranged and melee damage are accepted without a stun requirement.
         currentHealth -= amount;
 
         if (currentHealth <= 0)
@@ -473,10 +462,8 @@ public class BossCharger : MonoBehaviour, IDamageable
     }
 
     /// <summary>
-    /// Moves the boss toward the player while using local obstacle avoidance.
-    ///
-    /// This is deliberately used only for normal walking. Windup, charging, and
-    /// recovery keep their original behavior so the charge remains fair and readable.
+    /// Moves toward the player using local obstacle avoidance. Windup, charge and recovery
+    /// states do not use walking steering.
     /// </summary>
     void MoveWithObstacleAvoidance(Vector2 desiredDirection)
     {
@@ -495,8 +482,7 @@ public class BossCharger : MonoBehaviour, IDamageable
 
         rb.linearVelocity = finalMoveDirection * walkSpeed;
 
-        // Face the direction the boss is actually walking rather than staring through
-        // a wall at the player while moving sideways around it.
+        // Align the character with the actual movement direction while avoiding obstacles.
         RotateToward(finalMoveDirection);
     }
 
@@ -508,7 +494,7 @@ public class BossCharger : MonoBehaviour, IDamageable
     {
         int obstacleMask = GetEffectiveMovementObstacleMask();
 
-        // Preserve the old direct movement behavior if no obstacle layers are assigned.
+        // Use direct movement when no obstacle mask is configured.
         if (obstacleMask == 0)
             return desiredDirection;
 
@@ -533,8 +519,8 @@ public class BossCharger : MonoBehaviour, IDamageable
             return desiredDirection;
         }
 
-        // Briefly retain a previously selected clear side-step. Constantly switching
-        // between left and right every physics frame would make the boss vibrate.
+        // Retain a recently selected clear direction to avoid oscillation between
+        // alternatives.
         if (avoidanceTimer > 0f && avoidanceDirection.sqrMagnitude > 0.0001f)
         {
             avoidanceTimer -= Time.fixedDeltaTime;
@@ -562,8 +548,7 @@ public class BossCharger : MonoBehaviour, IDamageable
         Vector2 bestDirection = desiredDirection;
         float bestScore = float.NegativeInfinity;
 
-        // The boss tests both sides. Smaller angles keep him moving toward the player,
-        // while the larger angles let him escape walls, furniture, and inside corners.
+        // Test small turns first, then wider angles to navigate obstacles and corners.
         float[] candidateAngles =
         {
             25f, -25f,
@@ -606,8 +591,7 @@ public class BossCharger : MonoBehaviour, IDamageable
             float targetAlignment = Vector2.Dot(candidateDirection, desiredDirection);
             float score = targetAlignment * 2f + clearance;
 
-            // When stuck, favor a decisive sideways move instead of lightly scraping
-            // along the same obstacle and immediately becoming stuck again.
+            // Increase the preference for wider turns when movement is obstructed.
             if (stuckTimer > 0f && Mathf.Abs(angle) >= 70f)
                 score += 0.75f;
 
@@ -618,8 +602,7 @@ public class BossCharger : MonoBehaviour, IDamageable
             }
         }
 
-        // If every tested direction is blocked, back away briefly. This gives the
-        // steering system room to choose a different route on its next check.
+        // Retreat briefly if all candidate directions are blocked.
         if (bestScore == float.NegativeInfinity)
             bestDirection = -desiredDirection;
 
@@ -630,8 +613,7 @@ public class BossCharger : MonoBehaviour, IDamageable
     }
 
     /// <summary>
-    /// Uses the dedicated walking mask when assigned. Otherwise it falls back to the
-    /// existing charge mask, which makes upgrading old boss prefabs less error-prone.
+    /// Returns the walking obstacle mask, falling back to the charge mask when unassigned.
     /// </summary>
     int GetEffectiveMovementObstacleMask()
     {
@@ -642,8 +624,7 @@ public class BossCharger : MonoBehaviour, IDamageable
     }
 
     /// <summary>
-    /// Checks whether the boss's body can move in a direction without touching a wall.
-    /// CircleCast is used instead of Raycast so the test accounts for his body width.
+    /// Tests movement clearance using a CircleCast that accounts for the collider width.
     /// </summary>
     bool IsMovementBlocked(Vector2 origin, Vector2 direction, float distance, int obstacleMask)
     {
@@ -665,12 +646,11 @@ public class BossCharger : MonoBehaviour, IDamageable
             if (hit.collider == null)
                 continue;
 
-            // Ignore the boss's own colliders if Enemy was accidentally included.
+            // Exclude the boss's own colliders from obstacle checks.
             if (hit.collider.transform.IsChildOf(transform))
                 continue;
 
-            // Normal solid walls should not be triggers. Ignoring triggers prevents
-            // floor transitions and cutscene zones from affecting movement steering.
+            // Ignore trigger volumes such as floor transitions and cutscene zones.
             if (hit.collider.isTrigger)
                 continue;
 
@@ -719,8 +699,8 @@ public class BossCharger : MonoBehaviour, IDamageable
     }
 
     /// <summary>
-    /// Returns a CircleCast radius based on the boss collider. Using slightly less
-    /// than the full collider width lets him move close to walls without false blocks.
+    /// Returns a CircleCast radius slightly smaller than the collider to reduce false
+    /// obstruction near walls.
     /// </summary>
     float GetMovementProbeRadius()
     {
@@ -755,8 +735,7 @@ public class BossCharger : MonoBehaviour, IDamageable
     }
 
     /// <summary>
-    /// Prevents the boss from starting a charge through a wall. Walking navigation
-    /// can then carry him around the obstacle until a real charge lane opens.
+    /// Checks for an unobstructed charge path before the charge begins.
     /// </summary>
     bool HasClearChargePath(Vector2 directionToPlayer, float distanceToPlayer)
     {
@@ -862,8 +841,7 @@ public class BossCharger : MonoBehaviour, IDamageable
 
         if (playerHealth != null)
         {
-            // If the boss is recovering after a charge, touching him should NOT kill the player.
-            // This lets the player safely run in and melee him.
+            // Contact damage is disabled during recovery.
             if (!CanAttackPlayer())
                 return;
 
@@ -878,8 +856,7 @@ public class BossCharger : MonoBehaviour, IDamageable
             return;
         }
 
-        // If the boss hits a wall during the charge, stop the charge.
-        // This does NOT make him stunned or specially vulnerable.
+        // End the charge when it collides with an obstacle, without applying a stun.
         if (state == BossState.Charging && IsLayerInMask(other.gameObject.layer, chargeObstacleMask))
         {
             BeginRecovery();
@@ -902,14 +879,8 @@ public class BossCharger : MonoBehaviour, IDamageable
     }
 
     /// <summary>
-    /// Plays the boss's punch animation and swing sound.
-    ///
-    /// This is called when:
-    /// - The boss begins a charging punch.
-    /// - The boss begins a close-range punch.
-    ///
-    /// The cooldown prevents the animation and swing sound from restarting
-    /// every physics frame while the boss remains close to the player.
+    /// Triggers punch animation and swing audio for charge and close-range attacks. A
+    /// cooldown prevents repeated triggering during continuous contact.
     /// </summary>
     void PlayPunchVisual()
     {
@@ -937,11 +908,8 @@ public class BossCharger : MonoBehaviour, IDamageable
     }
 
     /// <summary>
-    /// Starts the boss punch kill sequence.
-    /// 
-    /// This prevents the boss from instantly killing the player on the same frame
-    /// as the punch animation trigger. Without a tiny delay, the death screen/pause
-    /// can appear before the punch sprite has time to show.
+    /// Starts a delayed punch damage sequence so the animation is visible before a lethal hit
+    /// pauses gameplay.
     /// </summary>
     void TryStartPunchKill(PlayerHealth playerHealth)
     {
@@ -964,20 +932,20 @@ public class BossCharger : MonoBehaviour, IDamageable
     }
 
     /// <summary>
-    /// Plays the punch visual first, waits a very short moment,
-    /// then damages the player if the attack is still valid.
+    /// Plays the punch animation, waits for the impact delay, and applies damage if the
+    /// attack remains valid.
     /// </summary>
     IEnumerator PunchThenKillRoutine(PlayerHealth playerHealth)
     {
         punchKillInProgress = true;
 
-        // Stop the boss briefly so the punch reads clearly.
+        // Stop movement during the punch.
         StopMoving();
 
         // Trigger the torso Animator attack animation.
         PlayPunchVisual();
 
-        // Wait just long enough for the punch sprite to appear.
+        // Wait for the configured impact delay.
         yield return new WaitForSeconds(punchDamageDelay);
 
         punchKillInProgress = false;
@@ -993,18 +961,11 @@ public class BossCharger : MonoBehaviour, IDamageable
 
         PlayerController playerController = playerHealth.GetComponent<PlayerController>();
 
-        // Re-check dodge after the delay.
-        // This lets a last-second dodge save the player.
+        // Recheck dodge state immediately before impact.
         if (playerController != null && playerController.IsDodging)
             yield break;
 
-        // Play the impact sound only after every validity check has passed.
-        //
-        // This means the hit sound will NOT play when:
-        // - The player dodges the punch.
-        // - The boss dies before the punch connects.
-        // - The player moves out of a valid attack state.
-        // - The boss enters recovery before dealing damage.
+        // Play impact audio only after verifying that the attack and target remain valid.
         if (punchHitSound != null)
         {
             AudioManager.I?.PlaySfxAtPosition(

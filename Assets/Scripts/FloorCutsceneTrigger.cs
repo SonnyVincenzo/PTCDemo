@@ -1,15 +1,8 @@
 using UnityEngine;
 
 /// <summary>
-/// Starts a dialogue cutscene when the player enters a trigger.
-/// 
-/// Good uses:
-/// - boss intro when entering floor 4
-/// - story interruption when entering a special room
-/// - character dialogue before a fight
-/// 
-/// The cutscene can be set to play only once per run,
-/// so it will not replay after the player dies and restarts the floor.
+/// Starts a dialogue cutscene when the player enters a trigger. Optional per-run tracking
+/// prevents the cutscene from replaying after a restart.
 /// </summary>
 public class FloorCutsceneTrigger : MonoBehaviour
 {

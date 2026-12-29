@@ -3,19 +3,8 @@ using UnityEngine;
 using UnityEngine.Tilemaps;
 
 /// <summary>
-/// Temporary debug script for checking what a Tilemap is ACTUALLY using
-/// for a specific painted tile at runtime.
-///
-/// Attach this to the Tilemap GameObject that has the Tilemap Collider 2D,
-/// for example Walls_F01 or PropsCollision_F01.
-///
-/// In Play Mode, click a tile in the Scene/Game view.
-/// The Console will print:
-/// - the painted Tile asset name
-/// - the Tilemap's runtime collider type for that cell
-/// - the sprite used by that painted tile
-/// - how many physics shapes that sprite has
-/// - the points of those physics shapes
+/// Runtime Tilemap diagnostic. Reports the selected cell's tile asset, collider type, sprite
+/// and physics-shape vertices when clicked in Play Mode.
 /// </summary>
 public class TilemapColliderTruthProbe : MonoBehaviour
 {
@@ -32,18 +21,18 @@ public class TilemapColliderTruthProbe : MonoBehaviour
     [Tooltip("Click in Play Mode to inspect the tile under the mouse.")]
     [SerializeField] private bool inspectOnLeftClick = true;
 
-    // Reused list so we do not create garbage every time we inspect a sprite physics shape.
+    // Reuse the vertex buffer to reduce allocations during physics-shape inspection.
     private readonly List<Vector2> physicsShapePoints = new List<Vector2>();
 
     private void Reset()
     {
-        // Auto-fill the Tilemap reference when you add the component.
+        // Resolve the Tilemap reference during component setup.
         tilemap = GetComponent<Tilemap>();
     }
 
     private void Awake()
     {
-        // Safety fallback in case you forgot to drag the Tilemap into the field.
+        // Resolve the Tilemap reference if unassigned.
         if (tilemap == null)
         {
             tilemap = GetComponent<Tilemap>();
@@ -92,7 +81,7 @@ public class TilemapColliderTruthProbe : MonoBehaviour
         // Convert mouse screen position to world position.
         Vector3 mouseWorldPosition = cameraToUse.ScreenToWorldPoint(Input.mousePosition);
 
-        // Tilemaps are 2D, so we do not care about the mouse Z position.
+        // Project the position onto the 2D plane.
         mouseWorldPosition.z = 0f;
 
         // Convert the world position into a Tilemap cell position.
@@ -107,11 +96,10 @@ public class TilemapColliderTruthProbe : MonoBehaviour
             return;
         }
 
-        // This is the IMPORTANT part:
-        // This tells us what collider type the Tilemap actually sees for this painted cell.
+        // Read the runtime collider type for the selected cell.
         Tile.ColliderType runtimeColliderType = tilemap.GetColliderType(cellPosition);
 
-        // This tells us what sprite the Tilemap is actually using for this painted cell.
+        // Read the sprite assigned to the selected cell.
         Sprite runtimeSprite = tilemap.GetSprite(cellPosition);
 
         Debug.Log(
@@ -142,7 +130,7 @@ public class TilemapColliderTruthProbe : MonoBehaviour
             return;
         }
 
-        // Print all physics shape points so we can see whether it is a rectangle or a real custom shape.
+        // Log all physics-shape vertices for geometry inspection.
         for (int shapeIndex = 0; shapeIndex < physicsShapeCount; shapeIndex++)
         {
             physicsShapePoints.Clear();

@@ -79,7 +79,7 @@ public class MeleeWeapon : Weapon
         {
             if (hit == null) continue;
 
-            // Do not hit yourself.
+            // Exclude the attacker's own colliders.
             if (hit.GetComponentInParent<WeaponHolder>() == owner) continue;
 
             // Do not hit weapon pickups lying on the floor.
@@ -103,9 +103,8 @@ public class MeleeWeapon : Weapon
                 }
             }
 
-            // Tell the scoring system that this enemy/boss was hit by a player melee attack.
-            // Score is not awarded here yet.
-            // Score is awarded only if this damage actually causes the target to die.
+            // Register player melee damage for scoring. Points are awarded only if the damage
+            // results in a kill.
             if (owner != null && owner.OwnerFaction == Faction.Player && ScoreManager.I != null)
             {
                 MonoBehaviour damageableBehaviour = damageable as MonoBehaviour;
@@ -123,7 +122,7 @@ public class MeleeWeapon : Weapon
 
             damageable.TakeDamage(data.meleeDamage);
 
-            // Play a meatier hit sound only when the melee attack actually hits something damageable.
+            // Play impact audio only when the swing hits a damageable target.
             if (data.hitSound != null)
                 AudioManager.I?.PlaySfxAtPosition(data.hitSound, targetPoint);
 
@@ -139,13 +138,11 @@ public class MeleeWeapon : Weapon
 
         nextAttackTime = Time.time + Mathf.Max(0.01f, data.meleeCooldown);
 
-        // New torso-sprite attack animation.
-        // This is what you want now that the weapon is drawn into the character sprite.
+        // Trigger the torso attack animation for integrated weapon sprites.
         owner.PlayCurrentWeaponAttackAnimation();
 
-        // Old hovering-weapon swing animation.
-        // This is only useful if you still have a visible separate held weapon sprite.
-        // Since your new weapon is drawn into the torso sprite, this usually will not be visible.
+        // Animate the separate held-weapon sprite when present; this is retained for
+        // compatibility with standalone weapon visuals.
         if (!isSwinging && visualRoot != null && data.showSeparateHeldWeaponSprite)
         {
             StartCoroutine(PlaySwing());
@@ -153,8 +150,8 @@ public class MeleeWeapon : Weapon
     }
 
     /// <summary>
-    /// Checks whether the melee swing overlaps a crackable window Tilemap.
-    /// If it does, it tells that Tilemap to replace the hit window tile with the cracked tile.
+    /// Checks for crackable window tiles within the swing area and replaces impacted tiles
+    /// with cracked variants.
     /// </summary>
     void TryCrackWindowInSwing(Vector2 origin, Vector2 swingCenter)
     {
@@ -175,12 +172,10 @@ public class MeleeWeapon : Weapon
 
             if (crackableWindow == null) continue;
 
-            // ClosestPoint gives us a point on the window collider near the swing.
-            // That gives the tilemap script a good world position to convert into a tile cell.
+            // Use the nearest collider point to locate the impacted window tile.
             Vector2 crackPoint = windowHit.ClosestPoint(swingCenter);
 
-            // If the swing center is somehow already inside the collider,
-            // ClosestPoint can return the same point. In that case, still use the swing center.
+            // Use the swing center if ClosestPoint returns the same position.
             if ((crackPoint - swingCenter).sqrMagnitude < 0.0001f)
             {
                 crackPoint = swingCenter;

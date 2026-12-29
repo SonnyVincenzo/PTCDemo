@@ -1,17 +1,8 @@
 using UnityEngine;
 
 /// <summary>
-/// Controls the screens located inside the pause overlay.
-///
-/// GameManager remains responsible for:
-/// - Pausing and resuming gameplay.
-/// - Changing Time.timeScale.
-/// - Pausing the music.
-/// - Showing and hiding the complete PauseUI object.
-///
-/// This script only switches between:
-/// - The normal pause buttons.
-/// - The pause-menu volume settings.
+/// Switches between the pause menu and its volume settings. GameManager controls gameplay
+/// suspension, music playback and visibility of the overall pause overlay.
 /// </summary>
 public class PauseMenuUI : MonoBehaviour
 {
@@ -29,10 +20,7 @@ public class PauseMenuUI : MonoBehaviour
 
 
     /// <summary>
-    /// Called whenever GameManager activates the full PauseUI object.
-    ///
-    /// This ensures the pause menu always opens on its main screen,
-    /// even if it was previously closed while viewing Options.
+    /// Reset to the main pause panel whenever the overlay is enabled.
     /// </summary>
     private void OnEnable()
     {

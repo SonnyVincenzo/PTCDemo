@@ -30,9 +30,7 @@ public class GameManager : MonoBehaviour
 
     int enemiesAlive;
 
-    // Important change:
-    // This used to be based directly on enemiesAlive <= 0.
-    // Now the floor only counts as cleared after a short confirmation delay.
+    // A short confirmation delay is required before an empty floor is considered cleared.
     bool currentFloorCleared = false;
 
     // Prevents multiple floor-clear confirmation coroutines from running at once.
@@ -40,9 +38,8 @@ public class GameManager : MonoBehaviour
 
     public int EnemiesAlive => enemiesAlive;
 
-    // Important change:
-    // FloorTransition now reads this confirmed value.
-    // This stops stairs/exits from unlocking during a trade-kill frame.
+    // Transitions and exits use the confirmed clear state to avoid unlocking when the player
+    // and last enemy die together.
     public bool CurrentFloorCleared => currentFloorCleared;
 
     public bool PlayerDead { get; private set; }
@@ -50,11 +47,8 @@ public class GameManager : MonoBehaviour
     public bool GameComplete { get; private set; }
 
     /// <summary>
-    /// Fired only when the current floor is officially confirmed cleared.
-    /// 
-    /// This is no longer fired instantly when the last enemy dies.
-    /// That prevents the FLOOR CLEARED text/arrow from appearing if the player
-    /// also dies from a late bullet.
+    /// Raised after floor-clear confirmation, preventing feedback during simultaneous player
+    /// and enemy deaths.
     /// </summary>
     public static event System.Action OnCurrentFloorJustCleared;
 
@@ -91,8 +85,8 @@ public class GameManager : MonoBehaviour
 
     void Start()
     {
-        // If a FloorManager exists, it will recount enemies when it activates the starting/restart floor.
-        // If this is an old test scene without a FloorManager, count all enemies normally.
+        // FloorManager recounts enemies on floor activation. Scenes without FloorManager use
+        // the scene-wide enemy count.
         if (FindFirstObjectByType<FloorManager>() == null)
         {
             int aliveCount = 0;
@@ -125,11 +119,8 @@ public class GameManager : MonoBehaviour
     {
         enemiesAlive = Mathf.Max(0, amount);
 
-        // When a floor is entered/recounted, the clear state should match the actual enemy count.
-        //
-        // Example:
-        // - Floor has enemies: not cleared.
-        // - Floor has no enemies because it was already cleared earlier: cleared.
+        // Synchronize the clear state with the enemy count when a floor is entered or
+        // recounted.
         currentFloorCleared = enemiesAlive <= 0;
 
         // If enemies exist again, cancel any pending floor-clear check.
@@ -202,8 +193,7 @@ public class GameManager : MonoBehaviour
         enemiesAlive = Mathf.Max(0, enemiesAlive - 1);
         UpdateEnemiesUI();
 
-        // The last enemy is dead, but we do NOT immediately confirm the clear.
-        // A bullet from that enemy may still kill the player in the same moment.
+        // Delay floor-clear confirmation to allow outstanding enemy projectiles to resolve.
         if (enemiesAlive <= 0)
         {
             BeginFloorClearConfirmation();
@@ -221,16 +211,13 @@ public class GameManager : MonoBehaviour
 
     System.Collections.IEnumerator ConfirmFloorClearAfterDelay()
     {
-        // Wait a tiny moment before officially saying the floor is cleared.
-        // This catches trade-kill situations:
-        // - player kills last enemy
-        // - enemy bullet hits player almost immediately after
+        // Wait for the confirmation interval to account for simultaneous player and enemy
+        // deaths.
         yield return new WaitForSecondsRealtime(floorClearConfirmationDelay);
 
         floorClearConfirmationRoutine = null;
 
-        // If the player died during the delay, this was NOT a valid clear.
-        // The floor should reset normally when the player restarts.
+        // Reject the clear if the player died during the confirmation interval.
         if (PlayerDead)
             yield break;
 
@@ -350,15 +337,12 @@ public class GameManager : MonoBehaviour
     {
         Time.timeScale = 1f;
 
-        // Important:
-        // Do NOT save the loadout here.
-        // The player has already died, and PlayerHealth drops/unequips the weapon on death.
-        // Saving loadout here would overwrite the checkpoint weapon with "no weapon."
+        // Preserve the checkpoint loadout because death has already unequipped the player's
+        // weapon.
         if (FloorManager.I != null)
             FloorManager.I.SaveCurrentFloorForRestart(false);
 
-        // Restore score/time to the last checkpoint.
-        // This prevents the player from keeping points earned on a failed floor attempt.
+        // Restore the score checkpoint so failed floor attempts do not retain points.
         ScoreManager.RestoreToCheckpoint();
 
         int sceneIndex = SceneManager.GetActiveScene().buildIndex;
@@ -376,10 +360,8 @@ public class GameManager : MonoBehaviour
     }
 
     /// <summary>
-    /// Called when the player reaches the final car / escape trigger.
-    /// 
-    /// This freezes gameplay and opens the final victory screen.
-    /// UI buttons still work while Time.timeScale is 0.
+    /// Completes the run, freezes gameplay and displays the final victory screen. UI input
+    /// remains available at zero time scale.
     /// </summary>
     public void OnGameCompleted()
     {
@@ -422,12 +404,8 @@ public class GameManager : MonoBehaviour
     }
 
     /// <summary>
-    /// Used by the ending screen Restart Level button.
-    /// 
-    /// This starts the whole level/run over from the beginning,
-    /// clears saved floor/checkpoint progress,
-    /// clears cutscene progress,
-    /// and requests the intro cutscene again.
+    /// Restarts the run from the beginning, clearing floor, score, loadout and cutscene
+    /// state.
     /// </summary>
     public void RestartLevelFromBeginning()
     {
@@ -444,11 +422,7 @@ public class GameManager : MonoBehaviour
         // Clear all cutscenes that were marked as already played this run.
         RunCutsceneState.ResetRun();
 
-        // IMPORTANT:
-        // ResetRun() turns the intro request off,
-        // so we request it again immediately after resetting.
-        //
-        // This makes the intro cutscene play again when the scene reloads.
+        // Request the opening cutscene after resetting run state.
         RunCutsceneState.RequestIntroCutscene();
 
         // Reload the current gameplay scene from the beginning.

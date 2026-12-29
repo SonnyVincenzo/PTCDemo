@@ -2,13 +2,8 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 /// <summary>
-/// Controls all screens inside the main menu.
-///
-/// The shared fog background remains active at all times.
-/// Only the foreground panels are switched:
-/// - Main menu
-/// - Options
-/// - Credits
+/// Switches between the main menu, options and credits panels while retaining the shared
+/// background.
 /// </summary>
 public class MainMenu : MonoBehaviour
 {

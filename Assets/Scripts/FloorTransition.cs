@@ -1,18 +1,8 @@
 using UnityEngine;
 
 /// <summary>
-/// Put this script on an invisible trigger collider.
-/// 
-/// It sends the player to a specific floor and a specific spawn point.
-/// 
-/// Example:
-/// Stairs on Floor 1:
-/// - Target Floor Index: 1
-/// - Target Spawn ID: FromFloor01
-/// 
-/// Stairs on Floor 2 going back down:
-/// - Target Floor Index: 0
-/// - Target Spawn ID: FromFloor02
+/// Transfers the player to a configured target floor and spawn point when the trigger is
+/// entered.
 /// </summary>
 public class FloorTransition : MonoBehaviour
 {

@@ -11,7 +11,7 @@ public class PlayerHealth : MonoBehaviour, IDamageable
 
     [SerializeField] GameObject bloodDecalPrefab;
 
-    // Make the player corpse stay pinned
+    // Keeps the corpse fixed in position.
     Vector3 _deadPos;
     Quaternion _deadRot;
     bool _dead;
@@ -50,8 +50,7 @@ public class PlayerHealth : MonoBehaviour, IDamageable
 
         if (bloodDecalPrefab != null)
         {
-            // Spawn the blood decal close to the player.
-            // 2f was too large because that means up to 2 full tiles away.
+            // Spawn the blood decal within a small radius of the player.
             float bloodSpawnRadius = 0.25f;
 
             Vector3 bloodOffset = (Vector3)(Random.insideUnitCircle * bloodSpawnRadius);
@@ -67,13 +66,13 @@ public class PlayerHealth : MonoBehaviour, IDamageable
             Instantiate(bloodDecalPrefab, bloodPos, Quaternion.identity, bloodParent);
         }
 
-        // stop attacking first
+        // Stop the active attack.
         weaponHolder?.StopAttack();
 
-        // drop weapon for immersion
+        // Drop the equipped weapon on death.
         weaponHolder?.DropCurrentWeapon();
 
-        // fully disable weapon interactions after dropping
+        // Disable further weapon interactions.
         if (weaponHolder != null)
             weaponHolder.enabled = false;
 

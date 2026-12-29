@@ -1,20 +1,9 @@
 using UnityEngine;
 
 /// <summary>
-/// Global audio controller for the game.
-///
-/// Responsibilities:
-/// - Keeps one persistent music AudioSource.
-/// - Keeps one persistent SFX AudioSource.
-/// - Stores music and SFX volume settings with PlayerPrefs.
-/// - Allows UI sliders to change the volume at runtime.
-/// - Prevents music from restarting unnecessarily after scene reloads.
-///
-/// Recommended setup:
-/// 1. Put this script on a GameObject named "AudioManager".
-/// 2. Place that object in the MainMenu scene.
-/// 3. Assign two AudioSources, or leave them empty and this script will create them.
-/// 4. Do not place a second AudioManager in gameplay scenes unless necessary.
+/// Persistent music and sound-effect controller. Stores volume settings in PlayerPrefs and
+/// maintains playback across scene changes. Place a single instance in the main menu; missing
+/// AudioSources are created at runtime.
 /// </summary>
 public class AudioManager : MonoBehaviour
 {
@@ -62,8 +51,7 @@ public class AudioManager : MonoBehaviour
 
     private void Awake()
     {
-        // Only one persistent AudioManager should exist.
-        // If another scene contains a duplicate, destroy the duplicate instead.
+        // Enforce a single persistent instance across scenes.
         if (I != null && I != this)
         {
             Destroy(gameObject);
@@ -75,8 +63,7 @@ public class AudioManager : MonoBehaviour
 
         EnsureAudioSources();
 
-        // Load the player's previous settings.
-        // If no saved value exists, use the Inspector defaults.
+        // Load saved volume settings, falling back to Inspector defaults.
         musicVolume = Mathf.Clamp01(
             PlayerPrefs.GetFloat(musicVolumeKey, defaultMusicVolume)
         );
@@ -95,8 +82,7 @@ public class AudioManager : MonoBehaviour
     }
 
     /// <summary>
-    /// Automatically creates missing AudioSources.
-    /// This makes the AudioManager harder to misconfigure in the Inspector.
+    /// Creates any missing AudioSources.
     /// </summary>
     private void EnsureAudioSources()
     {
@@ -126,10 +112,8 @@ public class AudioManager : MonoBehaviour
     }
 
     /// <summary>
-    /// Starts a looping music track.
-    ///
-    /// If the same track is already playing, it does not restart unless
-    /// forceRestart is true. This is useful when gameplay scenes reload after death.
+    /// Starts a looping track. Playback continues without restarting if the same track is
+    /// already playing, unless forceRestart is set.
     /// </summary>
     public void PlayMusic(AudioClip clip, bool forceRestart = false)
     {
@@ -177,12 +161,8 @@ public class AudioManager : MonoBehaviour
     }
 
     /// <summary>
-    /// Plays a normal non-positional sound effect.
-    ///
-    /// Important:
-    /// The AudioSource already has sfxVolume applied to it, so PlayOneShot uses
-    /// a volume scale of 1. Using sfxVolume in both places would square the value.
-    /// Example: 0.5 x 0.5 would accidentally become 0.25 volume.
+    /// Plays a non-spatial sound effect. The shared AudioSource already applies sfxVolume, so
+    /// PlayOneShot uses unity gain to avoid applying volume twice.
     /// </summary>
     public void PlaySfx(AudioClip clip)
     {
@@ -193,14 +173,8 @@ public class AudioManager : MonoBehaviour
     }
 
     /// <summary>
-    /// Plays a sound requested from a world position.
-    ///
-    /// The game currently uses fully 2D audio, so the supplied position does not
-    /// change the sound. Keeping this method preserves compatibility with all
-    /// existing weapon, player, pickup, and boss scripts.
-    ///
-    /// This version reuses the shared SFX AudioSource instead of creating and
-    /// destroying a temporary GameObject for every gunshot or impact.
+    /// Plays a sound through the shared non-spatial SFX AudioSource. The world position is
+    /// retained in the interface for compatibility but does not affect playback.
     /// </summary>
     public void PlaySfxAtPosition(AudioClip clip, Vector3 position)
     {

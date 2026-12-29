@@ -5,14 +5,8 @@ using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 /// <summary>
-/// Handles a dialogue overlay.
-/// 
-/// The actual gameplay scene remains visible behind the UI.
-/// This script only shows UI panels, portraits, and typewriter text.
-/// 
-/// The cutscene can freeze gameplay by setting Time.timeScale to 0.
-/// It also disables selected player scripts so the player cannot shoot,
-/// dodge, move, or pick up weapons during the dialogue.
+/// Displays dialogue panels, portraits and typewriter text over gameplay. Supports freezing
+/// gameplay and disabling selected player-control scripts for the duration of a cutscene.
 /// </summary>
 public class DialogueCutscene : MonoBehaviour
 {
@@ -21,8 +15,7 @@ public class DialogueCutscene : MonoBehaviour
     [SerializeField] private bool playFromMainMenuStart = false;
 
     /// <summary>
-    /// Lets other scripts know a cutscene is currently blocking gameplay.
-    /// GameManager can use this to ignore pause input during the cutscene.
+    /// Indicates whether a cutscene currently blocks gameplay and pause input.
     /// </summary>
     public static bool IsAnyCutscenePlaying { get; private set; }
 
@@ -95,8 +88,8 @@ public class DialogueCutscene : MonoBehaviour
 
     void Start()
     {
-        // Only the intro phone call controller should have this enabled.
-        // Boss cutscenes and other floor cutscenes should leave it disabled.
+        // Enable automatic startup only for the opening cutscene; other cutscenes are
+        // activated by triggers.
         if (!playFromMainMenuStart)
             return;
 
@@ -118,8 +111,7 @@ public class DialogueCutscene : MonoBehaviour
     }
 
     /// <summary>
-    /// Starts the dialogue cutscene.
-    /// You can also call this from another script later for mid-level story moments.
+    /// Starts the dialogue sequence, including cutscenes triggered during gameplay.
     /// </summary>
     public void BeginCutscene()
     {
@@ -157,8 +149,7 @@ public class DialogueCutscene : MonoBehaviour
     }
 
     /// <summary>
-    /// Checks all valid cutscene advance inputs.
-    /// This uses the new Input System, matching your current project.
+    /// Checks supported dialogue advance inputs using the Input System.
     /// </summary>
     bool AdvancePressedThisFrame()
     {

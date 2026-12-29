@@ -1,15 +1,8 @@
 using UnityEngine;
 
 /// <summary>
-/// Handles all ranged-weapon firing behaviour.
-///
-/// This supports:
-/// - Semi-automatic weapons
-/// - Fully automatic weapons
-/// - Shotgun pellet spread
-/// - Ammo consumption
-/// - Empty-gun sounds
-/// - One muzzle flash and one gunshot sound per trigger pull
+/// Handles semi-automatic and automatic firing, projectile spread, ammunition, fire-rate
+/// cooldowns and shot effects.
 /// </summary>
 public class RangedWeapon : Weapon
 {
@@ -21,9 +14,7 @@ public class RangedWeapon : Weapon
         if (!triggerHeld || data == null)
             return;
 
-        // Extra safety:
-        // If a cutscene starts while an automatic weapon trigger is held,
-        // immediately stop the weapon so it cannot keep firing in the background.
+        // Cancel automatic firing when a cutscene blocks player input.
         if (owner != null &&
             owner.OwnerFaction == Faction.Player &&
             DialogueCutscene.IsAnyCutscenePlaying)
@@ -80,11 +71,8 @@ public class RangedWeapon : Weapon
     }
 
     /// <summary>
-    /// Attempts to fire one complete shot.
-    ///
-    /// Important:
-    /// A shotgun shot may create several pellets, but the muzzle flash,
-    /// gunshot sound, ammo use, and fire-rate cooldown should happen only once.
+    /// Attempts to fire a complete shot. Ammo, cooldown, muzzle flash and audio are applied
+    /// once per shot regardless of pellet count.
     /// </summary>
     private void TryFire()
     {
@@ -116,10 +104,7 @@ public class RangedWeapon : Weapon
 
         Transform muzzle = owner.Muzzle;
 
-        // FIX:
-        // Spawn the muzzle flash once per complete shot.
-        // Previously this happened inside FireSingleProjectile(), which caused
-        // shotguns to create one overlapping flash for every pellet.
+        // Spawn one muzzle flash per shot, regardless of pellet count.
         if (data.muzzleFlashPrefab != null)
         {
             Instantiate(
@@ -129,8 +114,8 @@ public class RangedWeapon : Weapon
             );
         }
 
-        // Shotguns use pelletCount greater than one.
-        // Normal guns should keep pelletCount at one.
+        // Generate the configured number of projectiles; single-projectile weapons use one
+        // pellet.
         int pellets = Mathf.Max(1, data.pelletCount);
 
         for (int i = 0; i < pellets; i++)
@@ -139,8 +124,7 @@ public class RangedWeapon : Weapon
             FireSingleProjectile(projectileDirection);
         }
 
-        // Play the gunshot sound once per trigger pull.
-        // Shotguns should not play the same sound once for every pellet.
+        // Play one gunshot sound per shot.
         if (data.attackSound != null)
         {
             AudioManager.I?.PlaySfxAtPosition(
@@ -183,10 +167,7 @@ public class RangedWeapon : Weapon
     }
 
     /// <summary>
-    /// Creates one bullet or shotgun pellet.
-    ///
-    /// This method intentionally does not create a muzzle flash or play audio.
-    /// Those effects belong to the complete shot and are handled once in TryFire().
+    /// Creates a single projectile. Shot-level audio and muzzle flash are handled by TryFire.
     /// </summary>
     private void FireSingleProjectile(Vector2 direction)
     {
@@ -242,13 +223,8 @@ public class RangedWeapon : Weapon
     }
 
     /// <summary>
-    /// Clears the trigger state whenever the weapon object is disabled.
-    ///
-    /// This prevents automatic fire from continuing after:
-    /// - Death
-    /// - A cutscene
-    /// - A floor being disabled
-    /// - Unequipping or replacing the weapon
+    /// Clears held-trigger state when the weapon is disabled, preventing continued automatic
+    /// fire.
     /// </summary>
     private void OnDisable()
     {

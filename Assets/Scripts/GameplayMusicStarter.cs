@@ -2,12 +2,8 @@ using System.Collections;
 using UnityEngine;
 
 /// <summary>
-/// Starts the gameplay music for the level.
-///
-/// Put this on a GameObject in your gameplay scene.
-/// Assign your song AudioClip in the Inspector.
-///
-/// This should NOT be placed in the MainMenu scene.
+/// Starts the configured gameplay music in the gameplay scene, coordinating playback with the
+/// opening dialogue.
 /// </summary>
 public class GameplayMusicStarter : MonoBehaviour
 {

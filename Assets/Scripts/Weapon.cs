@@ -21,17 +21,9 @@ public abstract class Weapon : MonoBehaviour
 
         if (spriteRenderer != null && data != null)
         {
-            // The Weapon object still exists for gameplay logic:
-            // - shooting
-            // - ammo
-            // - fire rate
-            // - melee range
-            // - attack cooldown
-            //
-            // But visually, your new system uses full-body character sprites
-            // that already include the weapon in the character's hands.
-            //
-            // So normally, this separate held weapon SpriteRenderer should be hidden.
+            // The Weapon component retains combat state and behavior. The separate
+            // held-weapon renderer can be hidden when the weapon is included in the character
+            // sprite.
             bool shouldShowHeldSprite =
                 data.showSeparateHeldWeaponSprite &&
                 data.heldSprite != null;
@@ -46,8 +38,8 @@ public abstract class Weapon : MonoBehaviour
 
         if (visualRoot != null && data != null)
         {
-            // These are still kept for compatibility with the old hovering-weapon system.
-            // You can ignore these for your new full-body weapon pose sprites.
+            // Standalone weapon visual references are retained for compatibility with
+            // separate held-weapon sprites.
             visualRoot.localPosition = data.heldLocalPosition;
             visualRoot.localRotation = Quaternion.Euler(data.heldLocalRotation);
             visualRoot.localScale = data.heldLocalScale;

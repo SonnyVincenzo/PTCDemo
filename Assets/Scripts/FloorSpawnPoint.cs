@@ -1,15 +1,8 @@
 using UnityEngine;
 
 /// <summary>
-/// Marks a specific place where the player can appear when entering a floor.
-/// 
-/// A floor can have many spawn points:
-/// - one for the level start
-/// - one near stairs coming from Floor 2
-/// - one near an elevator
-/// - one near a locked shortcut
-/// 
-/// The FloorManager finds the correct spawn point by matching the spawnId.
+/// Defines a player spawn location on a floor. FloorManager resolves the destination by
+/// matching spawnId.
 /// </summary>
 public class FloorSpawnPoint : MonoBehaviour
 {

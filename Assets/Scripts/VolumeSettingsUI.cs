@@ -3,15 +3,8 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// Connects menu Sliders to the persistent AudioManager.
-///
-/// This script can be reused in:
-/// - The main menu options panel.
-/// - The gameplay pause menu.
-/// - Any future settings screen.
-///
-/// Both sliders should use a range of 0 to 1.
-/// Their values are loaded from AudioManager when this object becomes active.
+/// Connects normalized music and SFX sliders to the persistent AudioManager. Slider values
+/// are synchronized with the stored volume settings when the menu is enabled.
 /// </summary>
 public class VolumeSettingsUI : MonoBehaviour
 {
@@ -40,8 +33,8 @@ public class VolumeSettingsUI : MonoBehaviour
 
     private void OnEnable()
     {
-        // Refresh every time the menu opens.
-        // This keeps the pause menu and main menu synchronized.
+        // Refresh displayed values whenever the menu opens to keep settings panels
+        // synchronized.
         LoadCurrentValues();
     }
 
@@ -71,8 +64,7 @@ public class VolumeSettingsUI : MonoBehaviour
     }
 
     /// <summary>
-    /// Adds the runtime callbacks once.
-    /// This avoids needing to manually configure Slider On Value Changed events.
+    /// Registers slider callbacks once at runtime.
     /// </summary>
     private void RegisterListeners()
     {

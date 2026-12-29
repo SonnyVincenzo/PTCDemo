@@ -1,20 +1,12 @@
 using UnityEngine;
 
 /// <summary>
-/// Stores temporary run progress while the game is open.
-/// 
-/// This is NOT permanent save data.
-/// It survives scene reloads because the fields are static,
-/// but it resets when the game closes or when the main menu starts a new run.
-/// 
-/// Right now this stores:
-/// - the player's equipped weapon at the current floor checkpoint
-/// - the ammo remaining in that weapon if it is ranged
+/// Stores the checkpoint weapon and remaining ammunition in static, session-only state. Data
+/// persists across scene reloads and is cleared when starting a new run.
 /// </summary>
 public static class RunCheckpoint
 {
-    // True once we have intentionally saved a loadout checkpoint.
-    // This matters because "saved unarmed" is different from "nothing has been saved yet."
+    // Distinguishes an existing unarmed checkpoint from an unsaved checkpoint.
     public static bool HasSavedLoadout { get; private set; }
 
     // The weapon the player had equipped at the checkpoint.
@@ -26,13 +18,12 @@ public static class RunCheckpoint
     static int savedAmmo = -1;
 
     /// <summary>
-    /// Saves the player's currently equipped weapon and ammo.
-    /// Call this when the player reaches a restart checkpoint,
-    /// like entering Floor 2 after clearing Floor 1.
+    /// Captures the player's equipped weapon and remaining ammunition at a restart
+    /// checkpoint.
     /// </summary>
     public static void SaveLoadout(WeaponHolder holder)
     {
-        // Do not corrupt the checkpoint if the player cannot be found.
+        // Preserve the existing checkpoint if the player cannot be resolved.
         if (holder == null)
             return;
 

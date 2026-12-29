@@ -2,15 +2,8 @@ using UnityEngine;
 using UnityEngine.Tilemaps;
 
 /// <summary>
-/// Put this script on your window Tilemap GameObject,
-/// for example "Windows_F01".
-///
-/// This script lets bullets visually crack window tiles by replacing
-/// the normal window tile with a cracked window tile.
-///
-/// Important:
-/// This does NOT decide whether bullets pass through windows.
-/// Bullet blocking is still controlled by your bullet hit masks/layers.
+/// Replaces intact window tiles with cracked variants on impact. Projectile collision and
+/// pass-through behavior are controlled separately by physics layers and hit masks.
 /// </summary>
 public class CrackableWindowTilemap : MonoBehaviour
 {
@@ -102,9 +95,8 @@ public class CrackableWindowTilemap : MonoBehaviour
     }
 
     /// <summary>
-    /// Finds the tile cell most likely hit by the bullet.
-    /// Bullet collision points often land right on tile borders,
-    /// so we test a few nearby positions.
+    /// Locates the impacted tile, sampling nearby positions to handle hits along tile
+    /// boundaries.
     /// </summary>
     private Vector3Int FindBestHitCell(Vector2 worldHitPoint, Vector2 bulletDirection)
     {

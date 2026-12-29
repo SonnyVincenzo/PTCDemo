@@ -2,15 +2,9 @@ using System.Collections;
 using UnityEngine;
 
 /// <summary>
-/// Controls which floor is currently active.
-/// 
-/// This version remembers:
-/// - which floor the player should restart on
-/// - which floors have already been cleared
-/// - what weapon/ammo the player had when reaching the floor checkpoint
-/// 
-/// The progress is temporary. It survives scene reloads,
-/// but it resets when the game is closed or when a new run starts from the main menu.
+/// Manages active floors and temporary run progress, including the restart location, cleared
+/// floors and checkpoint loadout. Static state persists across scene reloads and resets for a
+/// new run.
 /// </summary>
 public class FloorManager : MonoBehaviour
 {
@@ -51,13 +45,8 @@ public class FloorManager : MonoBehaviour
     public int CurrentFloorIndex => currentFloorIndex;
 
     /// <summary>
-    /// Returns the root transform of the currently active floor.
-    /// 
-    /// Dropped weapons and blood decals use this so they belong to the floor
-    /// where they were created.
-    /// 
-    /// Example:
-    /// If the player is currently on Floor_01, this returns Floor_01.transform.
+    /// Returns the active floor root for parenting dropped weapons, blood decals and other
+    /// floor-specific objects.
     /// </summary>
     public Transform CurrentFloorRoot
     {
@@ -132,8 +121,7 @@ public class FloorManager : MonoBehaviour
 
         savedRestartFloorIndex = Mathf.Clamp(savedRestartFloorIndex, 0, floors.Length - 1);
 
-        // Scene reload cleanup only.
-        // Do this once at startup so cleared floors stay cleared after death/restart.
+        // Remove living enemies from previously cleared floors once during scene startup.
         ApplyClearedFloorsAfterSceneLoad();
 
         EnterFloorInternal(savedRestartFloorIndex, savedRestartSpawnId, true, false);
@@ -252,14 +240,9 @@ public class FloorManager : MonoBehaviour
     }
 
     /// <summary>
-    /// Saves which floor/spawn the player should restart at.
-    /// 
-    /// saveLoadout should be true when the player reaches a real checkpoint,
-    /// like entering Floor 2.
-    /// 
-    /// saveLoadout should be false when restarting after death,
-    /// because PlayerHealth drops the weapon on death and we do not want
-    /// to overwrite the checkpoint with "no weapon."
+    /// Saves the restart floor and spawn point. The saveLoadout flag controls whether weapon
+    /// and ammo state are also captured; leave it false during death restarts to preserve the
+    /// existing loadout.
     /// </summary>
     public void SaveCurrentFloorForRestart(bool saveLoadout = true)
     {
@@ -275,8 +258,7 @@ public class FloorManager : MonoBehaviour
             WeaponHolder holder = GetPlayerWeaponHolder();
             RunCheckpoint.SaveLoadout(holder);
 
-            // Save score/time at the same moment as the weapon checkpoint.
-            // If the player dies on the next floor, score restores to this point.
+            // Capture the score checkpoint alongside the weapon checkpoint.
             ScoreManager.I?.SaveCheckpoint();
         }
     }
@@ -313,11 +295,7 @@ public class FloorManager : MonoBehaviour
     }
 
     /// <summary>
-    /// Removes only living enemies from a floor that was already cleared.
-    ///
-    /// Important:
-    /// Dead enemies are skipped so their corpse sprites can remain on the floor.
-    /// This lets the player return to Floor 1 later and still see the bodies.
+    /// Removes living enemies from cleared floors while retaining existing corpse objects.
     /// </summary>
     void RemoveLivingEnemiesFromFloor(Floor floor)
     {
@@ -331,9 +309,7 @@ public class FloorManager : MonoBehaviour
             if (enemy == null)
                 continue;
 
-            // Keep dead bodies.
-            // The corpse sprite is still attached to the Enemy GameObject,
-            // so destroying this object destroys the body too.
+            // Preserve dead enemy objects because they contain the corpse sprites.
             if (enemy.IsDead)
                 continue;
 
@@ -360,16 +336,9 @@ public class FloorManager : MonoBehaviour
     }
 
     /// <summary>
-    /// After a scene reload, runtime-spawned corpses/blood/dropped weapons are gone
-    /// because Unity recreated the scene from scratch.
-    ///
-    /// However, clearedFloors is static and survives the reload.
-    /// So this removes living enemies from floors that were already cleared,
-    /// preventing old cleared floors from becoming dangerous again after death/restart.
-    ///
-    /// Important:
-    /// This should only run once during scene startup, NOT every time the player
-    /// walks back and forth between floors.
+    /// Restores cleared-floor state after a scene reload. Runtime-spawned aftermath is lost
+    /// on reload, but the static clearedFloors set persists. Cleanup runs only during scene
+    /// startup to preserve aftermath during normal floor transitions.
     /// </summary>
     void ApplyClearedFloorsAfterSceneLoad()
     {
@@ -450,14 +419,8 @@ public class FloorManager : MonoBehaviour
     }
 
     /// <summary>
-    /// Runtime parent for things that should remain on the current floor after combat:
-    /// - dead enemy corpses
-    /// - blood decals
-    /// - dropped weapons
-    ///
-    /// This object is created as a child of the active floor root.
-    /// That means when Floor_01 is hidden, its aftermath hides too.
-    /// When Floor_01 is shown again, its aftermath returns.
+    /// Returns or creates a child transform for floor-specific aftermath: corpses, blood
+    /// decals and dropped weapons. Its active state follows the parent floor.
     /// </summary>
     public Transform CurrentFloorAftermathRoot
     {

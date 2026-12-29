@@ -2,18 +2,9 @@
 using System.Collections;
 
 /// <summary>
-/// Controls the visible character sprite/animation.
-///
-/// This script is usually placed on the torso visual object:
-///
-/// Player
-/// - Visuals
-///   - SpriteRenderer
-///   - Animator
-///   - CharacterVisuals
-///
-/// The torso Animator handles weapon poses.
-/// The optional legs Animator handles walking.
+/// Controls character sprites and animation parameters. The torso Animator handles weapon
+/// poses and attacks; an optional legs Animator handles locomotion. Typically attached to the
+/// character's visual child object.
 /// </summary>
 public class CharacterVisuals : MonoBehaviour
 {
@@ -89,11 +80,8 @@ public class CharacterVisuals : MonoBehaviour
     }
 
     /// <summary>
-    /// Old/simple movement method.
-    ///
-    /// This only knows speed, not direction.
-    /// It is kept so old code still works.
-    /// For proper leg rotation, use SetMoveVector instead.
+    /// Updates movement speed without directional information. Retained for compatibility;
+    /// SetMoveVector also updates leg rotation.
     /// </summary>
     public void SetMoveSpeed(float speed)
     {
@@ -104,12 +92,7 @@ public class CharacterVisuals : MonoBehaviour
     }
 
     /// <summary>
-    /// Preferred movement method.
-    ///
-    /// This updates:
-    /// - torso Speed parameter
-    /// - legs Speed parameter
-    /// - legs rotation toward movement direction
+    /// Updates torso and leg animation speeds and aligns the legs with movement.
     /// </summary>
     public void SetMoveVector(Vector2 movementVector)
     {
@@ -136,10 +119,7 @@ public class CharacterVisuals : MonoBehaviour
     }
 
     /// <summary>
-    /// Rotates the legs toward the movement direction.
-    ///
-    /// The player root can still rotate toward the mouse.
-    /// This lets the torso aim one way while the legs walk another way.
+    /// Rotates the legs independently of the aiming direction.
     /// </summary>
     private void UpdateLegRotation(Vector2 movementVector, bool isMoving)
     {
@@ -150,8 +130,7 @@ public class CharacterVisuals : MonoBehaviour
         {
             float movementAngle = Mathf.Atan2(movementVector.y, movementVector.x) * Mathf.Rad2Deg;
 
-            // This sets world rotation.
-            // That is intentional, because the Player root is already rotating toward aim.
+            // Use world rotation to decouple leg orientation from root aiming rotation.
             legsPivot.rotation = Quaternion.Euler(
                 0f,
                 0f,
@@ -166,10 +145,7 @@ public class CharacterVisuals : MonoBehaviour
     }
 
     /// <summary>
-    /// Updates the full-body/torso weapon pose.
-    /// 
-    /// If this character's Animator does not have WeaponStance,
-    /// the method safely does nothing. This is useful for placeholder enemies.
+    /// Updates the torso weapon pose if the Animator defines WeaponStance.
     /// </summary>
     public void SetWeaponStance(CharacterWeaponStance stance)
     {
@@ -225,8 +201,7 @@ public class CharacterVisuals : MonoBehaviour
     }
 
     /// <summary>
-    /// Checks whether an Animator has a parameter with the given hash.
-    /// This prevents warnings when placeholder enemies do not have all parameters yet.
+    /// Checks for an Animator parameter by hash to avoid accessing unsupported parameters.
     /// </summary>
     private bool HasAnimatorParameter(Animator targetAnimator, int parameterHash)
     {
@@ -243,10 +218,8 @@ public class CharacterVisuals : MonoBehaviour
     }
 
     /// <summary>
-    /// Plays the torso attack animation.
-    ///
-    /// The actual damage is still handled by the weapon script.
-    /// This only tells the torso Animator to show a swing animation.
+    /// Triggers the torso attack animation. Hit detection and damage remain the
+    /// responsibility of the weapon.
     /// </summary>
     public void PlayAttackAnimation(float duration)
     {
@@ -256,8 +229,7 @@ public class CharacterVisuals : MonoBehaviour
         if (animator == null)
             return;
 
-        // Some placeholder enemies may not have attack animation parameters yet.
-        // If the Animator does not support attacks, safely do nothing.
+        // Skip attack animation when the required Animator parameters are absent.
         if (!HasAnimatorParameter(animator, AttackHash))
             return;
 

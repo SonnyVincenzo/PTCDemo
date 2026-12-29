@@ -37,8 +37,8 @@ public class Bullet : MonoBehaviour
     Rigidbody2D rb;
     Collider2D col;
 
-    // Used to raycast from the previous bullet position to the current bullet position.
-    // This lets us detect pass-through windows even though the bullet no longer physically collides with them.
+    // Tracks the previous projectile position for pass-through collision checks, including
+    // windows that do not block bullets.
     Vector2 previousPosition;
 
     void Awake()
@@ -51,8 +51,8 @@ public class Bullet : MonoBehaviour
         rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
         rb.interpolation = RigidbodyInterpolation2D.Interpolate;
 
-        // Keep this as a normal collider.
-        // We will use the Physics 2D Layer Collision Matrix to decide what bullets pass through.
+        // Use a non-trigger collider; the Physics 2D collision matrix controls physical
+        // interactions.
         col.isTrigger = false;
     }
 
@@ -90,7 +90,7 @@ public class Bullet : MonoBehaviour
         damage = newDamage;
         sourceWeaponData = newSourceWeaponData;
 
-        // Player bullets and enemy bullets can have different real hit masks.
+        // Select the hit mask associated with the projectile's faction.
         hitMask = (faction == Faction.Player) ? playerBulletHitMask : enemyBulletHitMask;
 
         ApplyVelocity();
@@ -159,7 +159,7 @@ public class Bullet : MonoBehaviour
         // Do not let bullets hit weapons lying on the floor.
         if (other.GetComponent<WeaponPickup>() != null) return;
 
-        // Do not hit your own faction.
+        // Ignore targets belonging to the projectile's faction.
         if (faction == Faction.Player && other.gameObject.layer == LayerMask.NameToLayer("Player")) return;
         if (faction == Faction.Enemy && other.gameObject.layer == LayerMask.NameToLayer("Enemy")) return;
 
@@ -171,18 +171,16 @@ public class Bullet : MonoBehaviour
 
         if (!maskUnset && !layerAllowed) return;
 
-        // This is still useful if you ever make a window block bullets again.
-        // If bullets are set up to pass through windows correctly,
-        // window cracking will usually happen in FixedUpdate instead.
+        // Process window impacts for blocking colliders. Pass-through windows are normally
+        // handled in FixedUpdate.
         TryCrackWindow(other, hitPoint);
 
         IDamageable dmg = other.GetComponentInParent<IDamageable>();
 
         if (dmg != null)
         {
-            // Tell the scoring system that this enemy/boss was hit by a player ranged attack.
-            // Score is not awarded here yet.
-            // Score is awarded only if this damage actually kills the target.
+            // Register player ranged damage for scoring. Points are awarded only if the
+            // damage results in a kill.
             if (faction == Faction.Player && ScoreManager.I != null)
             {
                 MonoBehaviour damageableBehaviour = dmg as MonoBehaviour;

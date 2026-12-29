@@ -4,15 +4,8 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// Handles the floor-clear feedback UI:
-/// 
-/// 1. Shows a flashing "FLOOR CLEARED" TMP text in the middle of the screen
-///    when the last enemy dies.
-/// 
-/// 2. Shows a pulsing arrow that points toward the correct exit/transition
-///    for the currently active floor.
-/// 
-/// This script is meant for a normal Screen Space Canvas.
+/// Displays a temporary floor-cleared message and a pulsing direction arrow toward the active
+/// floor's designated exit. Designed for a screen-space Canvas.
 /// </summary>
 public class FloorClearUI : MonoBehaviour
 {
@@ -104,8 +97,7 @@ public class FloorClearUI : MonoBehaviour
     }
 
     /// <summary>
-    /// Shows the flashing "FLOOR CLEARED" text briefly.
-    /// Uses unscaled time so it still behaves correctly if time scale ever changes.
+    /// Flashes the floor-cleared text using unscaled time.
     /// </summary>
     private IEnumerator ShowFloorClearedTextRoutine()
     {
@@ -143,7 +135,7 @@ public class FloorClearUI : MonoBehaviour
     /// </summary>
     private void UpdateArrow()
     {
-        // Hide the arrow if we do not have the basic things we need.
+        // Hide the arrow when required references are missing.
         if (arrowRect == null || GameManager.I == null)
         {
             SetArrowVisible(false);

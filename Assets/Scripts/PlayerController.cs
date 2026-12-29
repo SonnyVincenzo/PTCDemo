@@ -65,19 +65,15 @@ public class PlayerController : MonoBehaviour
     Vector2 dodgeTargetPosition;
     Vector2 dodgeDirection;
 
-    // Remembers the last direction the player walked in.
-    // This lets the player dodge even if they quickly release WASD before pressing Space.
+    // Stores the last movement direction for dodges initiated without active movement input.
     Vector2 lastWalkDirection = Vector2.up;
 
-    // The boss script can read this.
-    // This lets the player avoid the boss punch/charge during the actual dodge.
+    // Exposes the active dodge state to boss attack logic.
     public bool IsDodging => isDodging;
 
     /// <summary>
-    /// True when the player should not be allowed to control the character.
-    /// 
-    /// Time.timeScale = 0 stops physics, but it does NOT stop input callbacks.
-    /// So we still need to manually block movement, shooting, dodging, etc.
+    /// Indicates when gameplay input is blocked. Input System callbacks can still execute at
+    /// zero time scale, so controls must be gated explicitly.
     /// </summary>
     bool GameplayInputBlocked()
     {
@@ -134,8 +130,8 @@ public class PlayerController : MonoBehaviour
 
     void Update()
     {
-        // Update still runs when Time.timeScale is 0.
-        // So if a cutscene is playing, we must manually keep the player idle.
+        // Keep the character idle while gameplay is blocked, even when Update runs at zero
+        // time scale.
         if (GameplayInputBlocked())
         {
             ForceStopForCutscene();
@@ -151,9 +147,7 @@ public class PlayerController : MonoBehaviour
         }
         else
         {
-            // Give the Animator a slightly larger movement value while sprinting.
-            // This allows the walk animation to play faster if Animator speed
-            // is connected to the Speed parameter.
+            // Increase the animation speed parameter while sprinting.
             float animationSpeedMultiplier = IsSprinting
                 ? sprintMultiplier
                 : 1f;
@@ -210,7 +204,7 @@ public class PlayerController : MonoBehaviour
 
         if (aim.sqrMagnitude > 0.0001f)
         {
-            // Your weapon and melee code use transform.up as the attack direction.
+            // Use transform.up as the attack direction, consistent with the weapon scripts.
             float ang = Mathf.Atan2(aim.y, aim.x) * Mathf.Rad2Deg - 90f;
             rb.MoveRotation(ang);
         }
@@ -243,7 +237,8 @@ public class PlayerController : MonoBehaviour
             chosenDodgeDirection = lastWalkDirection;
         }
 
-        // Safety fallback in case something weird happens.
+        // Fall back to the character's forward direction if no valid movement direction
+        // exists.
         if (chosenDodgeDirection.sqrMagnitude <= 0.0001f)
             chosenDodgeDirection = transform.up;
 
@@ -312,8 +307,7 @@ public class PlayerController : MonoBehaviour
     // Called from the Player Input component.
     public void OnMove(InputAction.CallbackContext ctx)
     {
-        // PlayerInput can still call this during cutscenes.
-        // So we must ignore WASD manually.
+        // Ignore movement input while gameplay controls are blocked.
         if (GameplayInputBlocked())
         {
             moveInput = Vector2.zero;
@@ -345,8 +339,7 @@ public class PlayerController : MonoBehaviour
     // Called from the Player Input component.
     public void OnFire(InputAction.CallbackContext ctx)
     {
-        // This is the important LMB fix.
-        // LMB can advance dialogue, but it should not shoot during dialogue.
+        // Prevent the primary action input from firing a weapon while advancing dialogue.
         if (GameplayInputBlocked())
         {
             weaponHolder?.StopAttack();
@@ -360,8 +353,7 @@ public class PlayerController : MonoBehaviour
             weaponHolder?.StopAttack();
     }
 
-    // Called from the Player Input component.
-    // Add an Input Action named "Dodge" and bind it to Space.
+    // Handles the Dodge input action from Player Input.
     public void OnDodge(InputAction.CallbackContext ctx)
     {
         if (GameplayInputBlocked())
@@ -372,10 +364,7 @@ public class PlayerController : MonoBehaviour
     }
 
     /// <summary>
-    /// Called by the Player Input component.
-    ///
-    /// Sprint is active while the input is held and stops when released.
-    /// Bind the Sprint action to Left Shift in the Input Actions asset.
+    /// Handles the Sprint input action; sprinting remains active while the button is held.
     /// </summary>
     public void OnSprint(InputAction.CallbackContext ctx)
     {
