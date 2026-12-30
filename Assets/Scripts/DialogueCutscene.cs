@@ -22,10 +22,10 @@ public class DialogueCutscene : MonoBehaviour
     [System.Serializable]
     public class DialogueLine
     {
-        [Tooltip("Name shown above or beside the dialogue text. Example: PHONE, PLAYER, CONTRACTOR.")]
+        [Tooltip("Display name of the current speaker.")]
         public string speakerName = "PHONE";
 
-        [Tooltip("Portrait shown during this line. Use your phone sprite, player portrait, etc.")]
+        [Tooltip("Portrait or contextual sprite displayed for this dialogue line.")]
         public Sprite portrait;
 
         [TextArea(2, 5)]
@@ -34,7 +34,7 @@ public class DialogueCutscene : MonoBehaviour
     }
 
     [Header("Cutscene UI")]
-    [Tooltip("The full UI root object for the cutscene. This should contain the portrait panel and dialogue panel.")]
+    [Tooltip("Root object containing the dialogue and portrait panels.")]
     [SerializeField] GameObject cutsceneRoot;
 
     [Tooltip("Text object used for the speaker name.")]
@@ -43,26 +43,26 @@ public class DialogueCutscene : MonoBehaviour
     [Tooltip("Text object used for the main dialogue.")]
     [SerializeField] TMP_Text dialogueText;
 
-    [Tooltip("Small text like 'PRESS ENTER' or 'CLICK TO CONTINUE'.")]
+    [Tooltip("Text object displaying the dialogue advance prompt.")]
     [SerializeField] TMP_Text continuePromptText;
 
-    [Tooltip("Image used for the speaker portrait, phone sprite, mask sprite, etc.")]
+    [Tooltip("Image component displaying the current speaker portrait or contextual sprite.")]
     [SerializeField] Image portraitImage;
 
     [Header("Dialogue")]
     [SerializeField] DialogueLine[] lines;
 
-    [Tooltip("Characters typed per second. Higher number means faster text.")]
+    [Tooltip("Typewriter text speed in characters per second.")]
     [SerializeField] float charactersPerSecond = 45f;
 
     [Header("Gameplay Blocking")]
     [Tooltip("If true, gameplay physics and enemy movement stop during the cutscene.")]
     [SerializeField] bool freezeTimeDuringCutscene = true;
 
-    [Tooltip("Player-related scripts to disable during the cutscene. Usually PlayerController and WeaponHolder.")]
+    [Tooltip("Player-control components disabled during the cutscene, typically PlayerController and WeaponHolder.")]
     [SerializeField] MonoBehaviour[] scriptsToDisableDuringCutscene;
 
-    [Tooltip("Optional UI objects to hide during the cutscene, like ammo/enemy counters.")]
+    [Tooltip("Optional gameplay UI objects hidden during dialogue, such as ammo and enemy counters.")]
     [SerializeField] GameObject[] objectsToHideDuringCutscene;
 
     int currentLineIndex;
@@ -306,7 +306,7 @@ public class DialogueCutscene : MonoBehaviour
 
     /// <summary>
     /// Stores which scripts were enabled before the cutscene,
-    /// force-stops important gameplay scripts,
+    /// stops active gameplay controls,
     /// then disables them for the cutscene.
     /// </summary>
     void StoreAndDisableScripts()

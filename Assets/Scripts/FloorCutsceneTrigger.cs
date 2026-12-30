@@ -14,7 +14,7 @@ public class FloorCutsceneTrigger : MonoBehaviour
     [SerializeField] private bool playOnlyOncePerRun = true;
 
     [Header("Cutscene To Play")]
-    [Tooltip("The existing DialogueCutscene controller in your scene.")]
+    [Tooltip("DialogueCutscene component activated by this trigger.")]
     [SerializeField] private DialogueCutscene dialogueCutscene;
 
     [Header("Trigger Rules")]

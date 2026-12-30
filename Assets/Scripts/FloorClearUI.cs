@@ -30,10 +30,10 @@ public class FloorClearUI : MonoBehaviour
     [SerializeField] private float textFlashSpeed = 8f;
 
     [Header("Arrow Settings")]
-    [Tooltip("World-space offset applied to the target so the arrow points a little above it.")]
+    [Tooltip("World-space offset applied to the exit target.")]
     [SerializeField] private Vector3 targetWorldOffset = new Vector3(0f, 1.5f, 0f);
 
-    [Tooltip("How far the arrow should stay away from the edge of the screen.")]
+    [Tooltip("Minimum spacing between the arrow and the screen edge.")]
     [SerializeField] private float screenEdgePadding = 80f;
 
     [Tooltip("If the target is visible on-screen, the arrow sits this many pixels above it.")]

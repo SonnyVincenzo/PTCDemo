@@ -21,11 +21,7 @@ public class GameManager : MonoBehaviour
     [SerializeField] string gameCompleteMessage = "CONGRATULATIONS\nYOU BEAT THE LEVEL\nYOU'RE PRETTY COOL";
 
     [Header("Floor Clear Rules")]
-    [Tooltip(
-        "How long the game waits before officially confirming that the floor is cleared. " +
-        "This prevents a bug where the last enemy dies, shoots the player at almost the same time, " +
-        "and the game still saves the floor as cleared."
-    )]
+    [Tooltip("Delay before confirming a floor clear. Prevents the floor from being marked cleared if an outstanding enemy attack kills the player during the confirmation interval.")]
     [SerializeField] float floorClearConfirmationDelay = 0.25f;
 
     int enemiesAlive;

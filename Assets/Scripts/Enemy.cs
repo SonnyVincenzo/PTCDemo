@@ -8,38 +8,31 @@ public class Enemy : MonoBehaviour, IDamageable
     public float stopDistance = 1.5f;
 
     [Header("Obstacle Avoidance")]
-    [Tooltip(
-    "Layers that physically block enemy movement. " +
-    "Usually this should include SolidWall, InvisibleWall, Window, and any furniture/wall tilemap layers. " +
-    "If this is left empty, the enemy will use losMask as a fallback."
-)]
+    [Tooltip("Layers that block enemy movement, such as SolidWall, InvisibleWall, Window and solid furniture. Falls back to losMask when empty.")]
     [SerializeField] LayerMask movementObstacleMask;
 
-    [Tooltip("How far ahead the enemy checks for walls before choosing another direction.")]
+    [Tooltip("Forward obstacle-check distance before selecting an alternative direction.")]
     [SerializeField] float obstacleProbeDistance = 0.85f;
 
-    [Tooltip("How long the enemy keeps an avoidance direction before checking again.")]
+    [Tooltip("Duration for which the selected avoidance direction is retained.")]
     [SerializeField] float avoidanceRecheckTime = 0.15f;
 
-    [Tooltip("How often the enemy checks if it is stuck.")]
+    [Tooltip("Interval between checks for obstructed movement.")]
     [SerializeField] float stuckCheckInterval = 0.25f;
 
-    [Tooltip("If the enemy moved less than this during the stuck check, it counts as stuck.")]
+    [Tooltip("Minimum movement distance required during a stuck check.")]
     [SerializeField] float stuckMoveThreshold = 0.05f;
 
-    [Tooltip("How long the enemy forces a stronger side-step when stuck.")]
+    [Tooltip("Duration of the increased preference for sideways avoidance when stuck.")]
     [SerializeField] float stuckNudgeTime = 0.35f;
 
-    [Tooltip("Enable this temporarily if you want to see avoidance rays in the Scene view.")]
+    [Tooltip("Displays obstacle-avoidance debug rays in the Scene view.")]
     [SerializeField] bool drawAvoidanceDebug = false;
 
     [Header("Combat")]
     public float fallbackRangedRange = 9f;
 
-    [Tooltip(
-        "Layers that BLOCK enemy sight. Usually SolidWall, InvisibleWall, and Window. " +
-        "Do NOT include Player, Enemy, Bullet, or WeaponPickup here."
-    )]
+    [Tooltip("Layers that obstruct enemy line of sight, such as SolidWall, InvisibleWall and Window. Excludes Player, Enemy, Bullet and WeaponPickup.")]
     public LayerMask losMask;
 
     [Header("Health")]
@@ -87,10 +80,10 @@ public class Enemy : MonoBehaviour, IDamageable
     // Initialize awareness memory to zero so enemies start without a remembered target.
     float loseSightTimer = 0f;
 
-    // Prevents enemies from chasing world origin before they have actually seen the player.
+    // Prevents pursuit of the world origin before the target has been detected.
     bool hasSeenPlayer = false;
 
-    // Last position where this enemy actually saw the player.
+    // Last observed player position.
     Vector2 lastSeenPos;
 
     // Used for reaction delay.
@@ -506,7 +499,7 @@ public class Enemy : MonoBehaviour, IDamageable
     }
 
     /// <summary>
-    /// Returns the direction the enemy should actually move.
+    /// Returns the selected movement direction.
     /// If the direct path is blocked, this chooses a nearby angled direction.
     /// </summary>
     Vector2 GetObstacleAwareDirection(Vector2 desiredDirection)

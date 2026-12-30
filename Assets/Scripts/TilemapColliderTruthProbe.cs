@@ -10,7 +10,7 @@ public class TilemapColliderTruthProbe : MonoBehaviour
 {
     [Header("References")]
 
-    [Tooltip("The Tilemap we want to inspect. If left empty, the script tries to use the Tilemap on this GameObject.")]
+    [Tooltip("Tilemap to inspect. Falls back to the Tilemap on the same GameObject when unassigned.")]
     [SerializeField] private Tilemap tilemap;
 
     [Tooltip("Camera used to convert mouse position into world position. If left empty, Camera.main is used.")]
@@ -123,7 +123,7 @@ public class TilemapColliderTruthProbe : MonoBehaviour
         if (physicsShapeCount <= 0)
         {
             Debug.LogWarning(
-                "This sprite has ZERO physics shapes. " +
+                "The sprite has no physics shapes. " +
                 "If the Tile collider type is Sprite, Unity may fall back to a box/grid-like shape."
             );
 

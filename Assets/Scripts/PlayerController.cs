@@ -8,7 +8,7 @@ public class PlayerController : MonoBehaviour
 
     [Header("Sprint")]
 
-    [Tooltip("How much faster the player moves while holding the Sprint button.")]
+    [Tooltip("Movement speed multiplier applied while sprinting.")]
     [SerializeField] private float sprintMultiplier = 1.45f;
 
     // True while the player is holding the Sprint input.
@@ -24,29 +24,22 @@ public class PlayerController : MonoBehaviour
         moveInput.sqrMagnitude > 0.01f;
 
     [Header("Dodge")]
-    [Tooltip("How far the player dodges in world units. Start around 1.2 to 2.0 and tune from there.")]
+    [Tooltip("Dodge travel distance in world units.")]
     [SerializeField] float dodgeDistance = 1.5f;
 
-    [Tooltip("How long the dodge movement takes. Lower = snappier Hotline-style dodge.")]
+    [Tooltip("Dodge movement duration. Shorter durations produce faster movement for a fixed distance.")]
     [SerializeField] float dodgeDuration = 0.12f;
 
-    [Tooltip("How long the player must wait before dodging again.")]
+    [Tooltip("Minimum interval between dodges.")]
     [SerializeField] float dodgeCooldown = 0.45f;
 
-    [Tooltip(
-        "Layers that should stop the dodge. " +
-        "Usually include SolidWall, InvisibleWall, Window, furniture, etc. " +
-        "Do NOT include Player. For the boss fight, I would also NOT include Enemy, otherwise the player may get stuck on the boss while dodging."
-    )]
+    [Tooltip("Layers that block dodge movement, such as SolidWall, InvisibleWall, Window and furniture. Exclude Player; excluding Enemy allows dodges past enemies and the boss.")]
     [SerializeField] LayerMask dodgeObstacleMask;
 
-    [Tooltip(
-        "Approximate radius of the player's body for wall checking during dodge. " +
-        "Set this close to half of your player's collider width."
-    )]
+    [Tooltip("Radius used for dodge collision checks, typically half the player collider width.")]
     [SerializeField] float dodgeCollisionRadius = 0.25f;
 
-    [Tooltip("Small gap left between the player and a wall when a dodge hits an obstacle.")]
+    [Tooltip("Clearance maintained between the player and an obstacle at the end of a blocked dodge.")]
     [SerializeField] float dodgeWallPadding = 0.05f;
 
     [Header("Visuals")]

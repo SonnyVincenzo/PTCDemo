@@ -13,10 +13,10 @@ public class FloorManager : MonoBehaviour
     [System.Serializable]
     public class Floor
     {
-        [Tooltip("Readable name for this floor. Used mostly for debugging.")]
+        [Tooltip("Display name used to identify the floor in diagnostics.")]
         public string floorName;
 
-        [Tooltip("The root GameObject for this floor. Put tilemaps, enemies, pickups, props, and transitions under this.")]
+        [Tooltip("Floor root containing its tilemaps, enemies, pickups, props and transitions.")]
         public GameObject floorRoot;
 
         [Tooltip("Fallback spawn point used if no matching named spawn point is found.")]
@@ -32,7 +32,7 @@ public class FloorManager : MonoBehaviour
     [Header("Starting Floor")]
     [SerializeField] private int startingFloorIndex = 0;
 
-    [Tooltip("Spawn ID used when the level first starts. For example: StreetStart.")]
+    [Tooltip("Spawn ID used when a new level begins, such as StreetStart.")]
     [SerializeField] private string startingSpawnId = "StreetStart";
 
     [Header("Transition Rules")]

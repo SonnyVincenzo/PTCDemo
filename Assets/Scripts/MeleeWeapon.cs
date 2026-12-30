@@ -11,17 +11,11 @@ public class MeleeWeapon : Weapon
     [SerializeField] GameObject hitBloodPuffPrefab;
 
     [Header("Hit Blocking")]
-    [Tooltip(
-        "Layers that block melee attacks from reaching enemies. " +
-        "Usually this should include real walls like Wall and SolidWall."
-    )]
+    [Tooltip("Layers that block melee attacks, such as Wall and SolidWall.")]
     [SerializeField] LayerMask obstacleMask;
 
     [Header("Window Cracking")]
-    [Tooltip(
-        "Layers that melee weapons can visually crack. " +
-        "For your setup, set this to Window."
-    )]
+    [Tooltip("Layers eligible for visual window cracking, typically Window.")]
     [SerializeField] LayerMask crackableWindowMask;
 
     bool isSwinging;

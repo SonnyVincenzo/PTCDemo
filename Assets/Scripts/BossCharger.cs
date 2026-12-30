@@ -18,40 +18,36 @@ public class BossCharger : MonoBehaviour, IDamageable
     [SerializeField] Transform player;
 
     [Header("Movement")]
-    [Tooltip("Normal walking speed. Set this close to your normal Enemy moveSpeed.")]
+    [Tooltip("Walking speed in world units per second. Typically comparable to the standard enemy movement speed.")]
     [SerializeField] float walkSpeed = 8f;
 
-    [Tooltip("Boss only starts chasing if the player is inside this distance.")]
+    [Tooltip("Maximum distance at which the boss begins chasing the player.")]
     [SerializeField] float aggroRadius = 18f;
 
     [Header("Obstacle Avoidance")]
-    [Tooltip(
-        "Layers that physically block the boss while he is walking. " +
-        "Usually include SolidWall, InvisibleWall, Window, and solid furniture. " +
-        "If left empty, the boss uses Charge Obstacle Mask as a fallback."
-    )]
+    [Tooltip("Layers that block walking movement, such as SolidWall, InvisibleWall, Window and solid furniture. Falls back to Charge Obstacle Mask when empty.")]
     [SerializeField] LayerMask movementObstacleMask;
 
-    [Tooltip("How far ahead the boss checks for obstacles while walking.")]
+    [Tooltip("Forward obstacle-check distance while walking.")]
     [SerializeField] float obstacleProbeDistance = 1.1f;
 
-    [Tooltip("How long the boss keeps a chosen side-step before checking for a new one.")]
+    [Tooltip("Duration for which the selected avoidance direction is retained.")]
     [SerializeField] float avoidanceRecheckTime = 0.15f;
 
-    [Tooltip("How often the boss checks whether he is pushing against an obstacle without moving.")]
+    [Tooltip("Interval between checks for obstructed movement.")]
     [SerializeField] float stuckCheckInterval = 0.25f;
 
-    [Tooltip("If the boss moves less than this during a stuck check, he counts as stuck.")]
+    [Tooltip("Minimum movement distance required during a stuck check.")]
     [SerializeField] float stuckMoveThreshold = 0.05f;
 
-    [Tooltip("How long the boss strongly favors a sideways escape direction after becoming stuck.")]
+    [Tooltip("Duration of the increased preference for sideways avoidance when stuck.")]
     [SerializeField] float stuckNudgeTime = 0.4f;
 
-    [Tooltip("Enable temporarily to display obstacle-check rays in the Scene view during Play Mode.")]
+    [Tooltip("Displays obstacle-avoidance debug rays in the Scene view during Play Mode.")]
     [SerializeField] bool drawAvoidanceDebug = false;
 
     [Header("Charge Attack")]
-    [Tooltip("Boss can only start charging when the player is within this range.")]
+    [Tooltip("Maximum distance from the player at which a charge can begin.")]
     [SerializeField] float chargeStartRange = 9f;
 
     [Tooltip("Minimum time between charge attempts.")]
@@ -60,42 +56,38 @@ public class BossCharger : MonoBehaviour, IDamageable
     [Tooltip("Maximum time between charge attempts.")]
     [SerializeField] float maxChargeDelay = 2.8f;
 
-    [Tooltip("How long the boss pauses before launching the charge. This is the player's warning window.")]
+    [Tooltip("Windup duration before charge initiation, providing a warning window.")]
     [SerializeField] float chargeWindupTime = 0.45f;
 
-    [Tooltip("How fast the boss moves while charging.")]
+    [Tooltip("Movement speed during a charge.")]
     [SerializeField] float chargeSpeed = 30f;
 
-    [Tooltip("Maximum time the boss keeps charging if he does not hit anything.")]
+    [Tooltip("Maximum duration of an uninterrupted charge.")]
     [SerializeField] float maxChargeTime = 0.75f;
 
-    [Tooltip("Tiny pause after a charge. This is NOT a stun. The boss can still be damaged during this.")]
+    [Tooltip("Recovery duration after a charge. This does not apply a stun; damage remains enabled.")]
     [SerializeField] float recoveryTime = 0.25f;
 
-    [Tooltip(
-        "Layers that stop the boss charge. " +
-        "Include SolidWall, InvisibleWall, Window, and solid furniture. " +
-        "Do NOT include Player."
-    )]
+    [Tooltip("Layers that stop a charge, such as SolidWall, InvisibleWall, Window and solid furniture. Excludes Player.")]
     [SerializeField] LayerMask chargeObstacleMask;
 
     [Header("Punch / Contact Kill")]
-    [Tooltip("If the player gets this close, the boss kills them unless they are dodging.")]
+    [Tooltip("Range at which the boss can initiate a contact punch against the player. Dodging and recovery prevent contact damage.")]
     [SerializeField] float punchRange = 1.05f;
 
-    [Tooltip("This should be very high because your player normally has 1 health.")]
+    [Tooltip("Damage dealt by a successful punch. The default value is intended to be lethal.")]
     [SerializeField] int punchDamage = 999;
 
     [Header("Health")]
-    [Tooltip("Boss health. If your SMG bullets deal 1 damage, 20 health means 20 bullets.")]
+    [Tooltip("Maximum health of the boss.")]
     [SerializeField] int maxHealth = 20;
 
-    [Tooltip("How long the boss punch sprite should stay visible.")]
+    [Tooltip("Duration of the punch animation.")]
     [SerializeField] float punchAnimationDuration = 0.18f;
 
     [Tooltip("Prevents the punch animation from restarting every physics frame while touching the player.")]
     [SerializeField] float punchVisualCooldown = 0.35f;
-    [Tooltip("Tiny delay before the punch actually damages the player. This gives the punch sprite time to appear.")]
+    [Tooltip("Delay between punch animation initiation and damage application.")]
     [SerializeField] float punchDamageDelay = 0.07f;
 
     bool punchKillInProgress;

@@ -44,39 +44,28 @@ public class WeaponData : ScriptableObject
     [Tooltip("Sprite shown when the weapon is lying on the floor as a pickup.")]
     public Sprite worldSprite;
 
-    [Tooltip(
-        "Old hovering held weapon sprite. " +
-        "For your new full-body weapon poses, this should usually be empty."
-    )]
+    [Tooltip("Optional standalone held-weapon sprite. Unused when the weapon is integrated into the character artwork.")]
     public Sprite heldSprite;
 
     [Header("Held Visuals")]
-    [Tooltip("Old-style local offset for separate hovering weapon sprites.")]
+    [Tooltip("Local position offset for the standalone held-weapon sprite.")]
     public Vector3 heldLocalPosition = Vector3.zero;
 
-    [Tooltip("Old-style local rotation for separate hovering weapon sprites.")]
+    [Tooltip("Local rotation for the standalone held-weapon sprite.")]
     public Vector3 heldLocalRotation = Vector3.zero;
 
-    [Tooltip("Old-style local scale for separate hovering weapon sprites.")]
+    [Tooltip("Local scale for the standalone held-weapon sprite.")]
     public Vector3 heldLocalScale = Vector3.one;
 
     [Header("Character Visuals")]
-    [Tooltip(
-        "Which full-body character pose the Animator should use while this weapon is equipped."
-    )]
+    [Tooltip("Character animation stance used while the weapon is equipped.")]
     public CharacterWeaponStance characterStance = CharacterWeaponStance.Unarmed;
 
-    [Tooltip(
-        "Turn this OFF for your new system where the weapon is drawn directly into the character sprite. " +
-        "Turn it ON only if you still want an old separate hovering held weapon sprite."
-    )]
+    [Tooltip("Displays the standalone held-weapon sprite. Disabled when the weapon is integrated into the character artwork.")]
     public bool showSeparateHeldWeaponSprite = false;
 
     [Header("Attack Visuals")]
-    [Tooltip(
-    "How long the torso swing animation should stay visible. " +
-    "This only affects visuals. Damage is still handled by MeleeWeapon."
-    )]
+    [Tooltip("Duration of the torso attack animation. Affects visuals only; MeleeWeapon handles damage.")]
     public float attackAnimationDuration = 0.12f;
 
     [Header("Audio")]
@@ -115,16 +104,10 @@ public class WeaponData : ScriptableObject
     public LayerMask meleeHitMask;
 
     [Header("Scoring")]
-    [Tooltip(
-    "Optional. If greater than 0, this weapon uses this score instead of the default melee/ranged kill score. " +
-    "Leave at 0 to use the ScoreManager defaults."
-)]
+    [Tooltip("Optional kill-score override. Values greater than zero replace the default score; zero uses the ScoreManager defaults.")]
     public int scoreOnKillOverride = 0;
 
-    [Tooltip(
-        "Optional multiplier applied after the base/override score. " +
-        "Use 1 for normal weapons. Example: 1.25 makes this weapon worth 25% more."
-    )]
+    [Tooltip("Multiplier applied to the base or override kill score. A value of 1 leaves the score unchanged.")]
     public float scoreMultiplier = 1f;
 
     [Header("AI")]

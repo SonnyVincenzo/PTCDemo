@@ -20,13 +20,13 @@ public class BulletLight : MonoBehaviour
     [Tooltip("How wide the bullet light reaches.")]
     [SerializeField] private float outerRadius = 1.2f;
 
-    [Tooltip("Small random intensity variation so the light feels alive instead of perfectly static.")]
+    [Tooltip("Amplitude of the light intensity variation.")]
     [SerializeField] private float flickerAmount = 0.2f;
 
-    [Tooltip("How fast the bullet light flickers.")]
+    [Tooltip("Frequency of the light intensity flicker.")]
     [SerializeField] private float flickerSpeed = 35f;
 
-    [Tooltip("Tiny fade-in so the light does not pop harshly on the exact spawn frame.")]
+    [Tooltip("Fade-in duration used to smooth the initial brightness transition.")]
     [SerializeField] private float fadeInDuration = 0.015f;
 
     float aliveTime;

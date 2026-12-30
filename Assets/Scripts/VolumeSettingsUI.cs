@@ -9,10 +9,10 @@ using UnityEngine.UI;
 public class VolumeSettingsUI : MonoBehaviour
 {
     [Header("Sliders")]
-    [Tooltip("Slider that controls music volume. Set Min Value to 0 and Max Value to 1.")]
+    [Tooltip("Normalized music-volume slider with a range of 0 to 1.")]
     [SerializeField] private Slider musicSlider;
 
-    [Tooltip("Slider that controls sound-effect volume. Set Min Value to 0 and Max Value to 1.")]
+    [Tooltip("Normalized sound-effect volume slider with a range of 0 to 1.")]
     [SerializeField] private Slider sfxSlider;
 
     [Header("Optional Percentage Text")]
@@ -107,7 +107,7 @@ public class VolumeSettingsUI : MonoBehaviour
         {
             Debug.LogWarning(
                 "VolumeSettingsUI: No AudioManager exists. " +
-                "Make sure the AudioManager is present in the MainMenu scene.",
+                "An AudioManager is required in the main menu scene.",
                 this
             );
 

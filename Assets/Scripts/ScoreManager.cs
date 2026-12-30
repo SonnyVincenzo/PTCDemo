@@ -34,14 +34,14 @@ public class ScoreManager : MonoBehaviour
     [Tooltip("Default score for killing a normal enemy with a gun.")]
     [SerializeField] private int rangedKillScore = 500;
 
-    [Tooltip("Default score for killing a normal enemy with a melee weapon. Keep this higher than ranged kills.")]
+    [Tooltip("Default score awarded for melee kills. Typically higher than the ranged kill score.")]
     [SerializeField] private int meleeKillScore = 1000;
 
     [Tooltip("Score for killing a boss.")]
     [SerializeField] private int bossKillScore = 5000;
 
     [Header("Combo")]
-    [Tooltip("How many seconds the player has after a kill to continue the combo.")]
+    [Tooltip("Time in seconds after a kill during which the combo can be extended.")]
     [SerializeField] private float comboWindow = 2.0f;
 
     [Tooltip("Extra points added for every combo level after the first kill.")]

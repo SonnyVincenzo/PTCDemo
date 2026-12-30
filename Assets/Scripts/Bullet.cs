@@ -13,7 +13,7 @@ public class Bullet : MonoBehaviour
     // This lets the scoring system know which gun caused the kill.
     WeaponData sourceWeaponData;
 
-    [Tooltip("Layers this bullet should actually stop on, damage, or create normal wall impacts against.")]
+    [Tooltip("Layers eligible for blocking, damage or standard impact effects.")]
     public LayerMask hitMask;
 
     [Header("Safety")]
@@ -28,10 +28,7 @@ public class Bullet : MonoBehaviour
     [SerializeField] LayerMask enemyBulletHitMask;
 
     [Header("Pass-Through Visual Hits")]
-    [Tooltip(
-        "Layers the bullet should be allowed to pass through, but still visually affect. " +
-        "For your setup, put Window here. You can also include InvisibleWall, but it will only matter if that object has a script that reacts to being hit."
-    )]
+    [Tooltip("Layers that allow projectile passage but may receive visual hit effects, such as Window. Other layers require a component that responds to projectile impacts.")]
     [SerializeField] LayerMask passThroughVisualHitMask;
 
     Rigidbody2D rb;

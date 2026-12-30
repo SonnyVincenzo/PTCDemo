@@ -13,29 +13,26 @@ public class CharacterVisuals : MonoBehaviour
     [SerializeField] private Animator animator;
 
     [Header("Optional Legs References")]
-    [Tooltip("Optional. Drag the LegsVisuals object here if this character has separate legs.")]
+    [Tooltip("Optional transform for the separate legs visual object.")]
     [SerializeField] private Transform legsPivot;
 
-    [Tooltip("Optional. Drag the Animator from LegsVisuals here.")]
+    [Tooltip("Optional Animator for the legs visual object.")]
     [SerializeField] private Animator legsAnimator;
 
-    [Tooltip("Optional. Drag the SpriteRenderer from LegsVisuals here.")]
+    [Tooltip("Optional SpriteRenderer for the legs visual object.")]
     [SerializeField] private SpriteRenderer legsSpriteRenderer;
 
     [Header("Leg Rotation")]
-    [Tooltip("If true, the legs rotate toward the movement direction while the torso keeps aiming normally.")]
+    [Tooltip("Aligns the legs with movement independently of torso aiming.")]
     [SerializeField] private bool rotateLegsTowardMovement = true;
 
-    [Tooltip("If true, the legs face the same direction as the torso/player when standing still.")]
+    [Tooltip("Aligns the legs with the torso when stationary.")]
     [SerializeField] private bool legsFaceAimWhenIdle = true;
 
-    [Tooltip(
-        "Use -90 if your leg sprite is drawn facing UP. " +
-        "Use 0 if your leg sprite is drawn facing RIGHT."
-    )]
+    [Tooltip("Rotation offset for the leg sprite: -90 degrees for upward-facing artwork, or 0 degrees for right-facing artwork.")]
     [SerializeField] private float legsAngleOffset = -90f;
 
-    [Tooltip("Movement amount needed before the walk animation starts.")]
+    [Tooltip("Minimum movement magnitude required to trigger the walking animation.")]
     [SerializeField] private float minimumMoveAmount = 0.05f;
 
     [Header("Death Visual")]
