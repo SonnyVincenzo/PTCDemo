@@ -11,7 +11,7 @@ public class AmmoUI : MonoBehaviour
     {
         if (playerWeaponHolder == null)
         {
-            PlayerController player = FindFirstObjectByType<PlayerController>();
+            PlayerController player = FindAnyObjectByType<PlayerController>();
             if (player != null)
                 playerWeaponHolder = player.GetComponent<WeaponHolder>();
         }

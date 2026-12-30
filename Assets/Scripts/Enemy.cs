@@ -97,7 +97,7 @@ public class Enemy : MonoBehaviour, IDamageable
         col = GetComponent<Collider2D>();
         characterVisuals = GetComponentInChildren<CharacterVisuals>();
 
-        PlayerController pc = FindFirstObjectByType<PlayerController>();
+        PlayerController pc = FindAnyObjectByType<PlayerController>();
         if (pc != null)
             player = pc.transform;
 

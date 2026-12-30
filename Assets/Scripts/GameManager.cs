@@ -83,11 +83,11 @@ public class GameManager : MonoBehaviour
     {
         // FloorManager recounts enemies on floor activation. Scenes without FloorManager use
         // the scene-wide enemy count.
-        if (FindFirstObjectByType<FloorManager>() == null)
+        if (FindAnyObjectByType<FloorManager>() == null)
         {
             int aliveCount = 0;
 
-            Enemy[] normalEnemies = FindObjectsByType<Enemy>(FindObjectsSortMode.None);
+            Enemy[] normalEnemies = FindObjectsByType<Enemy>();
 
             foreach (Enemy enemy in normalEnemies)
             {
@@ -95,7 +95,7 @@ public class GameManager : MonoBehaviour
                     aliveCount++;
             }
 
-            BossCharger[] bosses = FindObjectsByType<BossCharger>(FindObjectsSortMode.None);
+            BossCharger[] bosses = FindObjectsByType<BossCharger>();
 
             foreach (BossCharger boss in bosses)
             {

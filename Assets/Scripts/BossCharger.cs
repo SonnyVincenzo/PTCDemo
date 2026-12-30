@@ -145,7 +145,7 @@ public class BossCharger : MonoBehaviour, IDamageable
 
         if (player == null)
         {
-            PlayerController playerController = FindFirstObjectByType<PlayerController>();
+            PlayerController playerController = FindAnyObjectByType<PlayerController>();
 
             if (playerController != null)
                 player = playerController.transform;

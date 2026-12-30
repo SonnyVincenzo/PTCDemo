@@ -110,8 +110,8 @@ public class ScoreManager : MonoBehaviour
     private static bool runFinished;
     private static int finalTimeBonus;
 
-    private static readonly Dictionary<int, DamageCredit> lastDamageByVictim =
-        new Dictionary<int, DamageCredit>();
+    private static readonly Dictionary<EntityId, DamageCredit> lastDamageByVictim =
+        new Dictionary<EntityId, DamageCredit>();
 
     public int RunScore => runScore;
     public int TotalKills => totalKills;
@@ -212,7 +212,7 @@ public class ScoreManager : MonoBehaviour
         if (GameManager.I != null && GameManager.I.PlayerDead)
             return;
 
-        int victimId = victimRoot.GetInstanceID();
+        EntityId victimId = victimRoot.GetEntityId();
 
         lastDamageByVictim[victimId] = new DamageCredit(
             sourceFaction,
@@ -237,7 +237,7 @@ public class ScoreManager : MonoBehaviour
         if (GameManager.I != null && GameManager.I.PlayerDead)
             return;
 
-        int victimId = victimRoot.GetInstanceID();
+        EntityId victimId = victimRoot.GetEntityId();
 
         if (!lastDamageByVictim.TryGetValue(victimId, out DamageCredit credit))
             return;
