@@ -1,3 +1,4 @@
+<img width="352" height="192" alt="wallpaper" src="https://github.com/user-attachments/assets/490b38ce-a027-43e2-a5bd-f278546ee7f3" />
 Paint The Ceiling - Gameplay Test Level
 Version 0.1.0
 
